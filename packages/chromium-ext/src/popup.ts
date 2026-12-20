@@ -44,4 +44,22 @@ document.getElementById("refresh")!.addEventListener("click", async () => {
   window.close();
 });
 
+// A blank SanshoPDF viewer, whichever viewer is chosen above. "#new" keeps a tab that
+// showed a document before from reopening it (see restoreOnStart in viewer.ts).
+const blank = () => `${viewerUrl()}#new`;
+document.getElementById("openTab")!.addEventListener("click", async () => {
+  await ext.tabs.create({ url: blank() });
+  window.close();
+});
+document.getElementById("openWindow")!.addEventListener("click", async () => {
+  await ext.windows.create({ url: blank() });
+  window.close();
+});
+document.getElementById("openHere")!.addEventListener("click", async () => {
+  const [tab] = await ext.tabs.query({ active: true, currentWindow: true });
+  if (tab?.id) await ext.tabs.update(tab.id, { url: blank() });
+  else await ext.tabs.create({ url: blank() });
+  window.close();
+});
+
 void init();

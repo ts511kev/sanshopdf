@@ -6,5 +6,9 @@
   "useSansho": { "message": "SanshoPDF" },
   "refresh": { "message": "Reload with selected viewer" },
   "fileAccessOff": { "message": "To open PDFs on this computer, turn on \"Allow access to file URLs\" in this extension's details." },
-  "openDetails": { "message": "Extension details" }
+  "openDetails": { "message": "Extension details" },
+  "openBlank": { "message": "Open an empty viewer" },
+  "openInNewTab": { "message": "In a new tab" },
+  "openInNewWindow": { "message": "In a new window" },
+  "openInThisWindow": { "message": "In this window" }
 }

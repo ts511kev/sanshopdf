@@ -61,6 +61,7 @@ ChromeでもEdgeでも、まず `release/<版>/SanshoPDF-chromium-<版>.zip` を
 #### 使い方（共通）
 
 ツールバーの SanshoPDF のボタンから、ブラウザ標準のビューアと SanshoPDF を切り替え可能。
+同じメニューの「空のビューアを開く」から、PDFを開いていない SanshoPDF を新しいタブ・新しいウィンドウ・このウィンドウ（今のタブ）で開ける。ビューアの選択に関係なく、開くのは SanshoPDF である。
 
 ### VSCode拡張のインストール
 

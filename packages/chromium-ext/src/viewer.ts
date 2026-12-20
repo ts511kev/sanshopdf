@@ -19,7 +19,8 @@ const viewer = new SanshoViewer({
   licenses: __SP_LICENSES__,
   extraHelpKeys: ["helpFileUrl"],
   // A PDF with an address is loaded from it below; otherwise reopen the one from before a reload.
-  restoreOnStart: !path,
+  // "#new" asks for a blank viewer (the popup's open-blank menu).
+  restoreOnStart: !path && location.hash !== "#new",
   onDocumentChanged(source) {
     if (SanshoViewer.isChildView()) return;
     // Keep the address in step with what is shown, so that reloading shows it again.

@@ -6,5 +6,9 @@
   "useSansho": { "message": "SanshoPDF" },
   "refresh": { "message": "選んだビューアでの再表示" },
   "fileAccessOff": { "message": "パソコン内のPDFを開くには、この拡張機能の詳細で「ファイルの URL へのアクセスを許可する」をオンにしてください。" },
-  "openDetails": { "message": "拡張機能の詳細" }
+  "openDetails": { "message": "拡張機能の詳細" },
+  "openBlank": { "message": "空のビューアを開く" },
+  "openInNewTab": { "message": "新しいタブで開く" },
+  "openInNewWindow": { "message": "新しいウィンドウで開く" },
+  "openInThisWindow": { "message": "このウィンドウで開く" }
 }
