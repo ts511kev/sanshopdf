@@ -1,0 +1,4 @@
+{
+  "description": "PDF viewer with link previews, link frames, dark mode and SyncTeX.",
+  "command.syncToPdf": "SanshoPDF: Go to location in PDF"
+}

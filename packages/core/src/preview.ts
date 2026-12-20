@@ -1,0 +1,506 @@
+// Link target preview windows.
+import type { PDFDocumentProxy } from "pdfjs-dist";
+import { h, iconButton, clamp } from "./dom";
+import { getPageSizes, type PageSize } from "./page-sizes";
+import type { SanshoViewer } from "./viewer";
+import type { ViewLocation } from "./types";
+
+const CSS_UNITS = 96 / 72;
+const HOVER_DELAY = 250;
+const HIDE_DELAY = 300;
+/** A page must stay visible this long before it is rendered (fast scrolling renders nothing). */
+const RENDER_DWELL = 80;
+const INITIAL_RANGE = 3;
+const MAX_RENDERED = 24;
+const ZOOM_STEP = 1.2;
+
+interface Target {
+  pageIndex: number;
+  left: number | null;
+  top: number | null;
+}
+
+export class PreviewManager {
+  private viewer: SanshoViewer;
+  private windows = new Set<PreviewWindow>();
+  private hoverTimer = 0;
+  private hoverLink: HTMLAnchorElement | null = null;
+
+  constructor(viewer: SanshoViewer) {
+    this.viewer = viewer;
+    const c = viewer.container;
+    c.addEventListener("mouseover", (e) => this.onOver(e));
+    c.addEventListener("mouseout", (e) => this.onOut(e));
+    c.addEventListener("click", () => this.closeUnpinned(), true);
+  }
+
+  closeAll() {
+    for (const w of this.windows) w.close();
+  }
+
+  private closeUnpinned() {
+    clearTimeout(this.hoverTimer);
+    for (const w of this.windows) if (!w.pinned) w.close();
+  }
+
+  private linkFrom(e: Event) {
+    return (e.target as HTMLElement).closest?.<HTMLAnchorElement>("a[href^=\"#\"]:not([href=\"#\"])") ?? null;
+  }
+
+  private onOver(e: MouseEvent) {
+    const a = this.linkFrom(e);
+    if (!a || a === this.hoverLink) return;
+    this.hoverLink = a;
+    clearTimeout(this.hoverTimer);
+    for (const w of this.windows) if (!w.pinned) w.cancelHide();
+    this.hoverTimer = window.setTimeout(() => void this.openFor(a), HOVER_DELAY);
+  }
+
+  private onOut(e: MouseEvent) {
+    const a = this.linkFrom(e);
+    if (!a || a.contains(e.relatedTarget as Node)) return;
+    this.hoverLink = null;
+    clearTimeout(this.hoverTimer);
+    for (const w of this.windows) if (!w.pinned) w.scheduleHide();
+  }
+
+  private async openFor(a: HTMLAnchorElement) {
+    const doc = this.viewer.pdfDocument;
+    if (!doc) return;
+    const dest = parseDestHash(a.getAttribute("href") || "");
+    if (dest == null) return;
+    const target = await resolveDest(doc, dest);
+    if (!target || this.hoverLink !== a) return;
+    for (const w of this.windows) if (!w.pinned) w.close();
+    const w = new PreviewWindow(this.viewer, doc, target, a.getBoundingClientRect(), () => this.windows.delete(w));
+    w.onLeave = () => {
+      if (this.hoverLink !== a) w.scheduleHide();
+    };
+    this.windows.add(w);
+  }
+}
+
+function parseDestHash(href: string): string | any[] | null {
+  const i = href.indexOf("#");
+  if (i < 0) return null;
+  const raw = href.slice(i + 1);
+  if (!raw) return null;
+  let s: string;
+  try {
+    s = unescape(raw);
+  } catch {
+    s = raw;
+  }
+  if (s.startsWith("[")) {
+    try {
+      const v = JSON.parse(s);
+      if (Array.isArray(v)) return v;
+    } catch {
+      /* not an explicit destination */
+    }
+  }
+  if (/^page=\d+/.test(s)) {
+    const n = parseInt(s.slice(5), 10);
+    return [n - 1, { name: "Fit" }];
+  }
+  return s;
+}
+
+async function resolveDest(doc: PDFDocumentProxy, dest: string | any[]): Promise<Target | null> {
+  try {
+    const explicit = typeof dest === "string" ? await doc.getDestination(dest) : dest;
+    if (!Array.isArray(explicit)) return null;
+    const ref = explicit[0];
+    let pageIndex: number;
+    if (Number.isInteger(ref)) pageIndex = ref;
+    else if (ref && typeof ref === "object") pageIndex = await doc.getPageIndex(ref);
+    else return null;
+    if (pageIndex < 0 || pageIndex >= doc.numPages) return null;
+    const kind = explicit[1]?.name;
+    let left: number | null = null;
+    let top: number | null = null;
+    if (kind === "XYZ") {
+      left = explicit[2] ?? null;
+      top = explicit[3] ?? null;
+    } else if (kind === "FitH" || kind === "FitBH") {
+      top = explicit[2] ?? null;
+    } else if (kind === "FitR") {
+      left = explicit[2] ?? null;
+      top = explicit[5] ?? null;
+    }
+    return { pageIndex, left, top };
+  } catch {
+    return null;
+  }
+}
+
+class PreviewWindow {
+  pinned = false;
+  onLeave: () => void = () => {};
+  private viewer: SanshoViewer;
+  private doc: PDFDocumentProxy;
+  private el: HTMLDivElement;
+  private scroll: HTMLDivElement;
+  private pagesEl: HTMLDivElement;
+  private pageLabel: HTMLSpanElement;
+  private zoomLabel: HTMLSpanElement;
+  private pageEls: HTMLDivElement[] = [];
+  private sizes: PageSize[] = [];
+  private scale = 1; // PDF scale (1 = 100%)
+  private defaultScale = 1;
+  private rendered = new Map<number, number>(); // pageIndex -> scale it was rendered at
+  private renderTasks = new Map<number, any>();
+  private dwellTimer = 0;
+  private hideTimer = 0;
+  private closed = false;
+  private onClose: () => void;
+  private target: Target;
+
+  constructor(viewer: SanshoViewer, doc: PDFDocumentProxy, target: Target, anchor: DOMRect, onClose: () => void) {
+    this.viewer = viewer;
+    this.doc = doc;
+    this.target = target;
+    this.onClose = onClose;
+    const t = viewer.t;
+    const f = viewer.features;
+
+    this.pageLabel = h("span", { class: "sp-label sp-pv-pagelabel", title: t("pageNumber") });
+    this.zoomLabel = h("span", { class: "sp-label sp-pv-zoomlabel", title: t("zoomLevel") });
+    const noDrag = (b: HTMLElement) => {
+      b.addEventListener("mousedown", (e) => e.stopPropagation());
+      return b;
+    };
+    const head = h(
+      "div",
+      { class: "sp-pv-head" },
+      noDrag(iconButton("pageUp", t("prevPage"), () => this.stepPage(-1))),
+      this.pageLabel,
+      noDrag(iconButton("pageDown", t("nextPage"), () => this.stepPage(1))),
+      h("span", { class: "sp-sep" }),
+      noDrag(iconButton("zoomOut", t("zoomOut"), () => this.setScale(this.scale / ZOOM_STEP))),
+      this.zoomLabel,
+      noDrag(iconButton("zoomIn", t("zoomIn"), () => this.setScale(this.scale * ZOOM_STEP))),
+      noDrag(iconButton("zoomReset", t("zoomReset"), () => this.setScale(this.defaultScale))),
+      h("span", { class: "sp-spacer" }),
+      noDrag(iconButton("jump", t("jump"), () => this.jump())),
+      f.previewNewTab ? noDrag(iconButton("newTab", t("newTab"), () => this.openElsewhere("tab"), "sp-btn-open")) : null,
+      f.previewNewWindow ? noDrag(iconButton("newWindow", t("newWindow"), () => this.openElsewhere("window"), "sp-btn-open")) : null,
+      noDrag(iconButton("close", t("close"), () => this.close(), "sp-pv-close")),
+    );
+    this.pagesEl = h("div", { class: "sp-pv-pages" });
+    this.scroll = h("div", { class: "sp-pv-scroll" }, this.pagesEl);
+    this.el = h("div", { class: "sp-pv", role: "dialog" }, head, this.scroll);
+    for (const dir of ["n", "s", "e", "w", "ne", "nw", "se", "sw"]) {
+      const handle = h("div", { class: "sp-pv-resize", "data-dir": dir });
+      handle.addEventListener("mousedown", (e) => this.startResize(e, dir));
+      this.el.append(handle);
+    }
+    head.addEventListener("mousedown", (e) => this.startMove(e));
+    this.el.addEventListener("mouseenter", () => this.cancelHide());
+    this.el.addEventListener("mouseleave", () => {
+      if (!this.pinned) this.onLeave();
+    });
+    this.el.addEventListener(
+      "wheel",
+      (e) => {
+        if (!(e.ctrlKey || e.metaKey)) return;
+        e.preventDefault();
+        this.setScale(this.scale * (e.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP));
+      },
+      { passive: false },
+    );
+    this.scroll.addEventListener("scroll", () => this.onScroll());
+
+    // Placement: below the link, inside the main area.
+    const main = viewer.main.getBoundingClientRect();
+    const w = clamp(Math.round(main.width * 0.55), 320, 720);
+    const hgt = clamp(Math.round(main.height * 0.42), 200, 520);
+    let x = anchor.left - main.left;
+    let y = anchor.bottom - main.top + 6;
+    if (y + hgt > main.height - 8) y = anchor.top - main.top - hgt - 6;
+    x = clamp(x, 8, Math.max(8, main.width - w - 8));
+    y = clamp(y, 8, Math.max(8, main.height - hgt - 8));
+    Object.assign(this.el.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${hgt}px` });
+    viewer.main.append(this.el);
+
+    void this.init();
+  }
+
+  private async init() {
+    this.sizes = await getPageSizes(this.doc);
+    if (this.closed) return;
+    const tp = this.sizes[this.target.pageIndex];
+    const avail = this.scroll.clientWidth - 16;
+    this.defaultScale = clamp(avail / (tp.width * CSS_UNITS), 0.1, 4);
+    this.scale = this.defaultScale;
+    this.pageEls = this.sizes.map((_, i) => h("div", { class: "sp-pv-page", "data-index": i }));
+    this.pagesEl.replaceChildren(...this.pageEls);
+    this.layout();
+    this.scrollToTarget();
+    const from = Math.max(0, this.target.pageIndex - INITIAL_RANGE);
+    const to = Math.min(this.sizes.length - 1, this.target.pageIndex + INITIAL_RANGE);
+    for (let i = from; i <= to; i++) void this.renderPage(i);
+    this.updateLabels();
+  }
+
+  private layout() {
+    const s = this.scale * CSS_UNITS;
+    this.sizes.forEach((size, i) => {
+      const el = this.pageEls[i];
+      el.style.width = `${Math.round(size.width * s)}px`;
+      el.style.height = `${Math.round(size.height * s)}px`;
+    });
+    this.zoomLabel.textContent = `${Math.round(this.scale * 100)}%`;
+  }
+
+  /** Convert a PDF point on a page to the scroll container's coordinates. */
+  private async pointY(pageIndex: number, top: number | null): Promise<number> {
+    const el = this.pageEls[pageIndex];
+    if (top == null) return el.offsetTop;
+    const page = await this.doc.getPage(pageIndex + 1);
+    const vp = page.getViewport({ scale: this.scale * CSS_UNITS });
+    const [, y] = vp.convertToViewportPoint(0, top);
+    return el.offsetTop + y;
+  }
+
+  private async scrollToTarget() {
+    const y = await this.pointY(this.target.pageIndex, this.target.top);
+    this.scroll.scrollTop = Math.max(0, y - 28);
+    await this.placeMarker();
+  }
+
+  /**
+   * Orange triangle stuck to the left edge of the window, its apex pointing at the target
+   * line. It scrolls with the pages vertically but stays at the edge when scrolled sideways.
+   */
+  private async placeMarker() {
+    if (this.target.top == null) return;
+    const y = await this.pointY(this.target.pageIndex, this.target.top);
+    let m = this.pagesEl.querySelector<HTMLElement>(".sp-pv-target");
+    if (!m) {
+      m = h("div", { class: this.pinned ? "sp-pv-target sp-fade" : "sp-pv-target", "aria-hidden": "true" });
+      this.pagesEl.append(m);
+    }
+    m.style.top = `${y}px`;
+    m.style.left = `${this.scroll.scrollLeft}px`;
+  }
+
+  private onScroll() {
+    const m = this.pagesEl.querySelector<HTMLElement>(".sp-pv-target");
+    if (m) m.style.left = `${this.scroll.scrollLeft}px`;
+    this.updateLabels();
+    clearTimeout(this.dwellTimer);
+    this.dwellTimer = window.setTimeout(() => this.renderVisible(), RENDER_DWELL);
+  }
+
+  private visibleRange(): [number, number] {
+    const top = this.scroll.scrollTop;
+    const bottom = top + this.scroll.clientHeight;
+    let first = -1;
+    let last = -1;
+    for (let i = 0; i < this.pageEls.length; i++) {
+      const el = this.pageEls[i];
+      const a = el.offsetTop;
+      const b = a + el.offsetHeight;
+      if (b >= top && a <= bottom) {
+        if (first < 0) first = i;
+        last = i;
+      } else if (a > bottom) break;
+    }
+    return [first, last];
+  }
+
+  private renderVisible() {
+    const [first, last] = this.visibleRange();
+    if (first < 0) return;
+    for (let i = first; i <= last; i++) void this.renderPage(i);
+    this.evict(first, last);
+  }
+
+  private evict(first: number, last: number) {
+    if (this.rendered.size <= MAX_RENDERED) return;
+    const far = [...this.rendered.keys()].sort((a, b) => dist(b) - dist(a));
+    function dist(i: number) {
+      return i < first ? first - i : i > last ? i - last : 0;
+    }
+    while (this.rendered.size > MAX_RENDERED && far.length) {
+      const i = far.shift()!;
+      this.rendered.delete(i);
+      this.pageEls[i].querySelector("canvas")?.remove();
+    }
+  }
+
+  private async renderPage(i: number) {
+    if (this.closed || this.rendered.get(i) === this.scale) return;
+    this.renderTasks.get(i)?.cancel();
+    const scale = this.scale;
+    this.rendered.set(i, scale);
+    const page = await this.doc.getPage(i + 1);
+    if (this.closed || this.scale !== scale) return;
+    const ratio = window.devicePixelRatio || 1;
+    const vp = page.getViewport({ scale: scale * CSS_UNITS * ratio });
+    const canvas = h("canvas");
+    canvas.width = Math.round(vp.width);
+    canvas.height = Math.round(vp.height);
+    const task = page.render({ canvas, viewport: vp } as any);
+    this.renderTasks.set(i, task);
+    try {
+      await task.promise;
+    } catch {
+      if (this.rendered.get(i) === scale) this.rendered.delete(i);
+      return;
+    } finally {
+      if (this.renderTasks.get(i) === task) this.renderTasks.delete(i);
+    }
+    if (this.closed || this.scale !== scale) return;
+    const el = this.pageEls[i];
+    el.querySelector("canvas")?.remove();
+    el.prepend(canvas);
+  }
+
+  private setScale(s: number) {
+    s = clamp(s, 0.1, 8);
+    if (Math.abs(s - this.scale) < 1e-6) return;
+    const ratio = s / this.scale;
+    const cy = this.scroll.scrollTop + this.scroll.clientHeight / 2;
+    const cx = this.scroll.scrollLeft + this.scroll.clientWidth / 2;
+    this.scale = s;
+    for (const task of this.renderTasks.values()) task.cancel();
+    this.renderTasks.clear();
+    this.rendered.clear();
+    this.layout();
+    void this.placeMarker();
+    this.scroll.scrollTop = cy * ratio - this.scroll.clientHeight / 2;
+    this.scroll.scrollLeft = cx * ratio - this.scroll.clientWidth / 2;
+    // Keep what was on screen visible (scaled by CSS) until it is redrawn.
+    this.renderVisible();
+  }
+
+  private currentIndex() {
+    const probe = this.scroll.scrollTop + Math.min(40, this.scroll.clientHeight / 3);
+    for (let i = 0; i < this.pageEls.length; i++) {
+      const el = this.pageEls[i];
+      if (el.offsetTop + el.offsetHeight > probe) return i;
+    }
+    return Math.max(0, this.pageEls.length - 1);
+  }
+
+  private updateLabels() {
+    if (!this.pageEls.length) return;
+    this.pageLabel.textContent = `${this.currentIndex() + 1} / ${this.pageEls.length}`;
+  }
+
+  private stepPage(d: number) {
+    const i = clamp(this.currentIndex() + d, 0, this.pageEls.length - 1);
+    this.scroll.scrollTop = this.pageEls[i].offsetTop - 6;
+  }
+
+  /** Location at the top-left of the preview's visible area. */
+  private async location(): Promise<ViewLocation> {
+    const i = this.currentIndex();
+    const el = this.pageEls[i];
+    const page = await this.doc.getPage(i + 1);
+    const vp = page.getViewport({ scale: this.scale * CSS_UNITS });
+    const x = this.scroll.scrollLeft - el.offsetLeft;
+    const y = this.scroll.scrollTop - el.offsetTop;
+    const [left, top] = vp.convertToPdfPoint(Math.max(0, x), Math.max(0, y));
+    return { page: i + 1, left, top, scale: this.scale };
+  }
+
+  private async jump() {
+    const loc = await this.location();
+    void this.viewer.linkService.goToDestination([loc.page - 1, { name: "XYZ" }, loc.left ?? null, loc.top ?? null, null]);
+  }
+
+  private async openElsewhere(target: "tab" | "window") {
+    this.pin();
+    this.viewer.openView(target, await this.location());
+  }
+
+  pin() {
+    this.pinned = true;
+    this.el.classList.add("sp-pinned");
+    // Once the window stays open, the target marker has done its job: let it fade away.
+    this.el.querySelector(".sp-pv-target")?.classList.add("sp-fade");
+    this.cancelHide();
+  }
+
+  scheduleHide() {
+    if (this.pinned) return;
+    clearTimeout(this.hideTimer);
+    this.hideTimer = window.setTimeout(() => {
+      if (!this.pinned && !this.el.matches(":hover")) this.close();
+    }, HIDE_DELAY);
+  }
+
+  cancelHide() {
+    clearTimeout(this.hideTimer);
+  }
+
+  close() {
+    if (this.closed) return;
+    this.closed = true;
+    clearTimeout(this.hideTimer);
+    clearTimeout(this.dwellTimer);
+    for (const task of this.renderTasks.values()) task.cancel();
+    this.el.remove();
+    this.onClose();
+  }
+
+  private drag(e: MouseEvent, onMove: (dx: number, dy: number) => void) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const sx = e.clientX;
+    const sy = e.clientY;
+    let moved = false;
+    const move = (m: MouseEvent) => {
+      const dx = m.clientX - sx;
+      const dy = m.clientY - sy;
+      if (!moved && Math.abs(dx) + Math.abs(dy) < 3) return;
+      if (!moved) {
+        moved = true;
+        this.pin();
+      }
+      onMove(dx, dy);
+    };
+    const up = () => {
+      window.removeEventListener("mousemove", move);
+      window.removeEventListener("mouseup", up);
+      if (moved) this.renderVisible();
+    };
+    window.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", up);
+  }
+
+  private startMove(e: MouseEvent) {
+    const left = this.el.offsetLeft;
+    const top = this.el.offsetTop;
+    const main = this.viewer.main;
+    this.drag(e, (dx, dy) => {
+      const x = clamp(left + dx, -this.el.offsetWidth + 60, main.clientWidth - 60);
+      const y = clamp(top + dy, 0, main.clientHeight - 30);
+      this.el.style.left = `${x}px`;
+      this.el.style.top = `${y}px`;
+    });
+  }
+
+  private startResize(e: MouseEvent, dir: string) {
+    const r = { l: this.el.offsetLeft, t: this.el.offsetTop, w: this.el.offsetWidth, h: this.el.offsetHeight };
+    const minW = 300;
+    const minH = 160;
+    this.drag(e, (dx, dy) => {
+      let { l, t, w, h: hh } = r;
+      if (dir.includes("e")) w = Math.max(minW, r.w + dx);
+      if (dir.includes("s")) hh = Math.max(minH, r.h + dy);
+      if (dir.includes("w")) {
+        w = Math.max(minW, r.w - dx);
+        l = r.l + (r.w - w);
+      }
+      if (dir.includes("n")) {
+        hh = Math.max(minH, r.h - dy);
+        t = r.t + (r.h - hh);
+      }
+      Object.assign(this.el.style, { left: `${l}px`, top: `${t}px`, width: `${w}px`, height: `${hh}px` });
+    });
+  }
+}

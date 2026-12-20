@@ -1,0 +1,78 @@
+{
+  "name": "sanshopdf-vscode",
+  "displayName": "SanshoPDF",
+  "description": "%description%",
+  "publisher": "sanshopdf",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "pdf",
+    "latex",
+    "synctex",
+    "viewer"
+  ],
+  "icon": "icon.png",
+  "main": "./build/extension.js",
+  "l10n": "./l10n",
+  "activationEvents": [],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "sanshopdf.viewer",
+        "displayName": "SanshoPDF",
+        "selector": [
+          {
+            "filenamePattern": "*.pdf"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "sanshopdf.syncToPdf",
+        "title": "%command.syncToPdf%"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "sanshopdf.syncToPdf",
+          "when": "editorLangId == latex || resourceExtname == .tex",
+          "group": "navigation@90"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "sanshopdf.syncToPdf",
+          "when": "editorLangId == latex || resourceExtname == .tex"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "sanshopdf.syncToPdf",
+        "key": "ctrl+alt+j",
+        "mac": "cmd+alt+j",
+        "when": "editorTextFocus && (editorLangId == latex || resourceExtname == .tex)"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@sanshopdf/core": "*"
+  },
+  "devDependencies": {
+    "@types/vscode": "1.95.0",
+    "@vscode/vsce": "4.1.1"
+  }
+}

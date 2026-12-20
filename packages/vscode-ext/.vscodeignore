@@ -1,0 +1,9 @@
+**
+!build/**
+!l10n/**
+!package.json
+!package.nls.json
+!package.nls.ja.json
+!icon.png
+!THIRD_PARTY_NOTICES.md
+!LICENSE

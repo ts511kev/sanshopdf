@@ -1,0 +1,786 @@
+@import "pdfjs-dist/web/pdf_viewer.css";
+
+.sp-root {
+  --sp-bg: #f5f4ef;
+  --sp-bg-raised: #fbfaf7;
+  --sp-surface: #ebe9e1;
+  --sp-border: #d9d6cb;
+  --sp-text: #2b2a27;
+  --sp-muted: #6f6c64;
+  --sp-hover: rgba(0, 0, 0, 0.07);
+  --sp-active: rgba(201, 100, 66, 0.16);
+  --sp-accent: #c96442;
+  --sp-page-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  --sp-link-internal: #e0321f;
+  --sp-link-external: #35d63a;
+  --sp-viewer-bg: #3a3d44;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--sp-bg);
+  color: var(--sp-text);
+  font: 13px/1.5 system-ui, -apple-system, "Segoe UI", "Yu Gothic UI", "Hiragino Sans", sans-serif;
+  color-scheme: light;
+}
+
+.sp-root.sp-dark {
+  --sp-bg: #262624;
+  --sp-bg-raised: #30302e;
+  --sp-surface: #2c2c2a;
+  --sp-border: #45443f;
+  --sp-text: #e5e3da;
+  --sp-muted: #a3a097;
+  --sp-hover: rgba(255, 255, 255, 0.08);
+  --sp-active: rgba(217, 119, 87, 0.24);
+  --sp-accent: #d97757;
+  --sp-page-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  --sp-viewer-bg: #1c1d21;
+  color-scheme: dark;
+}
+
+.sp-root *,
+.sp-root *::before,
+.sp-root *::after {
+  box-sizing: border-box;
+}
+
+/* Button areas: dark navy in both themes, white icons, light blue when switched on. */
+.sp-toolbar,
+.sp-findbar,
+.sp-pv-head {
+  --sp-bar-bg: #16213e;
+  --sp-bg: #0e1730;
+  --sp-bg-raised: #16213e;
+  --sp-border: #2e3b63;
+  --sp-text: #ffffff;
+  --sp-muted: #b8c2dc;
+  --sp-hover: rgba(255, 255, 255, 0.12);
+  --sp-active: rgba(92, 200, 255, 0.18);
+  --sp-accent: #5cc8ff;
+  color: var(--sp-text);
+  color-scheme: dark;
+}
+
+/* Toolbar */
+.sp-toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  padding: 4px 6px;
+  background: var(--sp-bar-bg);
+  border-bottom: 1px solid var(--sp-border);
+  flex-wrap: wrap;
+  z-index: 20;
+  user-select: none;
+}
+.sp-sep {
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+  background: var(--sp-border);
+}
+.sp-spacer {
+  flex: 1;
+}
+.sp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sp-text);
+  cursor: pointer;
+}
+.sp-btn:hover {
+  background: var(--sp-hover);
+}
+.sp-btn[aria-pressed="true"] {
+  background: var(--sp-active);
+  color: var(--sp-accent);
+}
+.sp-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background: transparent;
+}
+.sp-btn:focus-visible,
+.sp-input:focus-visible {
+  outline: 2px solid var(--sp-accent);
+  outline-offset: 1px;
+}
+.sp-input {
+  height: 26px;
+  border: 1px solid var(--sp-border);
+  border-radius: 5px;
+  background: var(--sp-bg);
+  color: var(--sp-text);
+  font: inherit;
+  padding: 0 6px;
+}
+.sp-pagenum {
+  width: 48px;
+  text-align: right;
+}
+.sp-label {
+  color: var(--sp-muted);
+  padding: 0 4px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.sp-zoomselect {
+  width: auto;
+  max-width: 150px;
+  padding: 0 4px;
+  cursor: pointer;
+}
+.sp-zoomselect option {
+  background: var(--sp-bg);
+  color: var(--sp-text);
+}
+.sp-zoomlabel {
+  min-width: 48px;
+  text-align: center;
+}
+.sp-color {
+  width: 26px;
+  height: 26px;
+  padding: 2px;
+  border: 1px solid var(--sp-border);
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+.sp-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.sp-hidden {
+  display: none !important;
+}
+
+/* Body */
+.sp-body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.sp-sidebar {
+  width: 230px;
+  min-width: 140px;
+  max-width: 50%;
+  display: flex;
+  flex-direction: column;
+  background: var(--sp-surface);
+  border-right: 1px solid var(--sp-border);
+  resize: horizontal;
+  overflow: hidden;
+}
+.sp-sidebar-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-bottom: 1px solid var(--sp-border);
+}
+.sp-sidebar-content {
+  flex: 1;
+  overflow: auto;
+  padding: 6px 4px;
+}
+.sp-outline ul {
+  list-style: none;
+  margin: 0;
+  padding-left: 14px;
+}
+.sp-outline > ul {
+  padding-left: 0;
+}
+.sp-outline-item {
+  display: flex;
+  align-items: flex-start;
+}
+.sp-outline-toggle {
+  flex: none;
+  width: 16px;
+  height: 22px;
+  border: 0;
+  background: none;
+  color: var(--sp-muted);
+  cursor: pointer;
+  padding: 0;
+  font-size: 10px;
+}
+.sp-outline-link {
+  flex: 1;
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: var(--sp-text);
+  text-decoration: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.sp-outline-link:hover {
+  background: var(--sp-hover);
+}
+.sp-outline li.sp-collapsed > ul {
+  display: none;
+}
+.sp-empty-note {
+  color: var(--sp-muted);
+  padding: 8px;
+}
+.sp-thumbs {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+.sp-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 4px;
+}
+.sp-thumb:hover {
+  background: var(--sp-hover);
+}
+.sp-thumb.sp-current {
+  background: var(--sp-active);
+}
+.sp-thumb-canvas {
+  background: #fff;
+  box-shadow: var(--sp-page-shadow);
+  display: block;
+}
+.sp-thumb-label {
+  color: var(--sp-muted);
+  font-size: 11px;
+}
+
+.sp-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.sp-viewerContainer {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  background: var(--sp-viewer-bg);
+  outline: none;
+}
+.sp-root .pdfViewer .page {
+  box-shadow: var(--sp-page-shadow);
+  border: 0;
+  margin: 10px auto;
+}
+.sp-root .pdfViewer.removePageBorders .page {
+  margin: 10px auto;
+}
+.sp-panning,
+.sp-panning * {
+  cursor: grabbing !important;
+}
+
+.sp-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--sp-muted);
+  pointer-events: none;
+  text-align: center;
+  padding: 24px;
+}
+.sp-empty svg {
+  width: 56px;
+  height: 56px;
+  opacity: 0.5;
+}
+.sp-dropzone {
+  position: absolute;
+  inset: 8px;
+  border: 2px dashed var(--sp-accent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--sp-accent) 10%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: var(--sp-accent);
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* Dark mode: everything on the page is inverted and hue-corrected. */
+.sp-dark .pdfViewer .page,
+.sp-dark .sp-thumb-canvas,
+.sp-dark .sp-pv-page {
+  background-color: #fff;
+  filter: invert(0.88) hue-rotate(180deg) brightness(1.02);
+}
+
+/* Link frames */
+.sp-links .annotationLayer .linkAnnotation {
+  outline: 1.5px solid var(--sp-link-external);
+  outline-offset: 0;
+}
+.sp-links .annotationLayer .linkAnnotation:has(> a[href^="#"]:not([href="#"])) {
+  outline-color: var(--sp-link-internal);
+}
+
+/* Find bar */
+.sp-findbar {
+  background: var(--sp-bar-bg) !important;
+  position: absolute;
+  top: 8px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: var(--sp-bg-raised);
+  border: 1px solid var(--sp-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  z-index: 25;
+}
+.sp-findbar .sp-input {
+  width: 200px;
+}
+.sp-findbar .sp-label {
+  min-width: 70px;
+  font-size: 12px;
+}
+
+/* Dialogs */
+.sp-dialog {
+  border: 1px solid var(--sp-border);
+  border-radius: 10px;
+  padding: 0;
+  background: var(--sp-bg-raised);
+  color: var(--sp-text);
+  width: min(640px, 92vw);
+  max-height: 85vh;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+}
+.sp-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.35);
+}
+.sp-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 8px 16px;
+  border-bottom: 1px solid var(--sp-border);
+  font-weight: 600;
+}
+.sp-dialog-body {
+  padding: 8px 18px 18px;
+  overflow: auto;
+  max-height: calc(85vh - 50px);
+}
+.sp-dialog-body h3 {
+  font-size: 14px;
+  margin: 14px 0 4px;
+}
+.sp-dialog-body ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.sp-module {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--sp-border);
+}
+.sp-module-name {
+  font-weight: 600;
+}
+.sp-module-meta {
+  color: var(--sp-muted);
+}
+.sp-module pre {
+  white-space: pre-wrap;
+  font-size: 11px;
+  background: var(--sp-surface);
+  border-radius: 6px;
+  padding: 8px;
+  max-height: 300px;
+  overflow: auto;
+}
+.sp-module summary {
+  cursor: pointer;
+  color: var(--sp-accent);
+}
+.sp-module a {
+  color: var(--sp-accent);
+}
+
+/* Toast */
+.sp-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: var(--sp-text);
+  color: var(--sp-bg);
+  padding: 6px 14px;
+  border-radius: 8px;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.sp-toast.sp-show {
+  opacity: 0.92;
+}
+
+/* Context menu */
+.sp-menu {
+  position: fixed;
+  z-index: 70;
+  min-width: 180px;
+  padding: 4px;
+  background: var(--sp-bg-raised);
+  border: 1px solid var(--sp-border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+.sp-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  color: var(--sp-text);
+  font: inherit;
+  padding: 6px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.sp-menu button:hover {
+  background: var(--sp-hover);
+}
+
+/* Link preview window */
+.sp-pv {
+  position: absolute;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: var(--sp-bg-raised);
+  border: 1px solid var(--sp-border);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  min-width: 300px;
+  min-height: 160px;
+}
+.sp-pv-head {
+  background: var(--sp-bar-bg);
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px 4px;
+  border-bottom: 1px solid var(--sp-border);
+  cursor: move;
+  user-select: none;
+  flex: none;
+}
+.sp-pv-head .sp-btn {
+  width: 26px;
+  height: 26px;
+}
+.sp-pv-head .sp-btn svg {
+  width: 17px;
+  height: 17px;
+}
+.sp-pv-head .sp-label {
+  font-size: 11.5px;
+  padding: 0 2px;
+}
+.sp-pv-head .sp-pv-pagelabel {
+  min-width: 54px;
+  text-align: center;
+}
+.sp-pv-head .sp-pv-zoomlabel {
+  min-width: 40px;
+  text-align: center;
+}
+.sp-pv-close {
+  visibility: hidden;
+}
+.sp-pv.sp-pinned .sp-pv-close {
+  visibility: visible;
+}
+.sp-pv-scroll {
+  position: relative;
+  flex: 1;
+  overflow-y: scroll;
+  overflow-x: auto;
+  background: var(--sp-viewer-bg);
+}
+.sp-pv-pages {
+  position: relative;
+  padding: 6px 0;
+}
+.sp-pv-page {
+  position: relative;
+  margin: 0 auto 6px;
+  box-shadow: var(--sp-page-shadow);
+}
+.sp-pv-page canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Flattened isosceles triangle on the window's left edge; the apex marks the target. */
+.sp-pv-target {
+  position: absolute;
+  left: 0;
+  z-index: 3;
+  width: 15px;
+  height: 30px;
+  margin-top: -15px;
+  background: #ff8c1a;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+.sp-pv-target.sp-fade {
+  opacity: 0;
+  transition: opacity 2.5s ease-in 0.3s;
+}
+.sp-pv-resize {
+  position: absolute;
+  z-index: 2;
+}
+.sp-pv-resize[data-dir="e"] { top: 0; right: 0; bottom: 0; width: 6px; cursor: ew-resize; }
+.sp-pv-resize[data-dir="w"] { top: 0; left: 0; bottom: 0; width: 6px; cursor: ew-resize; }
+.sp-pv-resize[data-dir="s"] { left: 0; right: 0; bottom: 0; height: 6px; cursor: ns-resize; }
+.sp-pv-resize[data-dir="n"] { left: 0; right: 0; top: 0; height: 4px; cursor: ns-resize; }
+.sp-pv-resize[data-dir="se"] { right: 0; bottom: 0; width: 12px; height: 12px; cursor: nwse-resize; }
+.sp-pv-resize[data-dir="sw"] { left: 0; bottom: 0; width: 12px; height: 12px; cursor: nesw-resize; }
+.sp-pv-resize[data-dir="ne"] { right: 0; top: 0; width: 12px; height: 4px; cursor: nesw-resize; }
+.sp-pv-resize[data-dir="nw"] { left: 0; top: 0; width: 12px; height: 4px; cursor: nwse-resize; }
+
+/* Printing: only the rendered pages are printed. */
+.sp-print {
+  display: none;
+}
+@media print {
+  html.sp-printing body > *:not(.sp-print) {
+    display: none !important;
+  }
+  html.sp-printing,
+  html.sp-printing body {
+    background: #fff !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html.sp-printing .sp-print {
+    display: block;
+  }
+  .sp-print img {
+    display: block;
+    width: 100%;
+    height: auto;
+    page-break-after: always;
+    break-after: page;
+  }
+  .sp-print img:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}
+
+/* Animations (LaTeX animate package) */
+.sp-anim,
+.sp-anim-ctl {
+  position: absolute;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.sp-anim > canvas,
+.sp-anim-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sp-anim-icon[hidden] {
+  display: none;
+}
+.sp-anim-off {
+  pointer-events: none;
+}
+
+/* Comments on annotations */
+.sp-comment-dialog,
+.sp-comment-popup {
+  position: absolute;
+  z-index: 50;
+  width: 260px;
+  box-sizing: border-box;
+  padding: 10px;
+  background: var(--sp-bg-raised);
+  color: var(--sp-text);
+  border: 1px solid var(--sp-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  font-size: 13px;
+}
+.sp-comment-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.sp-comment-input {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font: inherit;
+  color: inherit;
+  background: var(--sp-bg);
+  border: 1px solid var(--sp-border);
+  border-radius: 6px;
+  padding: 6px;
+}
+.sp-comment-buttons,
+.sp-comment-head {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.sp-comment-buttons {
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+.sp-comment-dialog button,
+.sp-comment-popup button {
+  font: inherit;
+  color: inherit;
+  background: var(--sp-surface);
+  border: 1px solid var(--sp-border);
+  border-radius: 6px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+.sp-comment-dialog button.sp-primary {
+  background: var(--sp-accent);
+  border-color: var(--sp-accent);
+  color: #fff;
+}
+.sp-comment-date {
+  flex: 1;
+  color: var(--sp-muted);
+  font-size: 12px;
+}
+.sp-comment-popup:not(.sp-pinned) .sp-comment-head button {
+  display: none;
+}
+.sp-comment-text {
+  margin-top: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 240px;
+  overflow: auto;
+}
+
+/* pdf_viewer.css uses this icon for comment buttons but only pdf.js's full app defines it. */
+.sp-root {
+  --comment-edit-button-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7l-3.5 3V12H3a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z'/%3E%3C/svg%3E");
+}
+
+/* Link borders drawn from the PDF itself (e.g. hyperref boxes) are never shown:
+   the link frames above replace them, and with frames off nothing is drawn. */
+.sp-root .annotationLayer .linkAnnotation {
+  border-color: transparent !important;
+}
+
+/* Open-in-new-tab/window buttons in previews are drawn in light blue. */
+.sp-btn.sp-btn-open {
+  color: var(--sp-accent);
+}
+
+/* Comment buttons: a speech bubble with a dark outline and a white inside (pdf.js would
+   paint the whole bubble in one colour through a mask). */
+.sp-root :is(.annotationCommentButton, .editToolbar .comment)::before,
+.sp-root :is(.annotationCommentButton, .editToolbar .comment):hover::before {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 2.2h10a1.8 1.8 0 0 1 1.8 1.8v6a1.8 1.8 0 0 1-1.8 1.8H7.2L3.8 14.5v-2.7H3A1.8 1.8 0 0 1 1.2 10V4A1.8 1.8 0 0 1 3 2.2Z' fill='%23fff' stroke='%23303036' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat !important;
+}
+
+/* Dialogs in the viewer's dark mode */
+.sp-dialog.sp-dialog-dark {
+  --sp-bg-raised: #30302e;
+  --sp-text: #e5e3da;
+  --sp-muted: #a3a097;
+  --sp-border: #45443f;
+  --sp-hover: rgba(255, 255, 255, 0.08);
+  --sp-accent: #d97757;
+  background: var(--sp-bg-raised);
+  color: var(--sp-text);
+  color-scheme: dark;
+}
+.sp-dialog-dark a {
+  color: #e9a088;
+}
+.sp-help-foot {
+  margin-top: 18px;
+  padding-top: 10px;
+  border-top: 1px solid var(--sp-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sp-linkbtn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--sp-accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.sp-version {
+  color: var(--sp-muted);
+  font-size: 12px;
+  margin-left: auto;
+}
+
+/* Button on the start screen to reopen the document from before a reload */
+.sp-reopen {
+  margin-top: 14px;
+  padding: 6px 14px;
+  border: 1px solid var(--sp-border);
+  border-radius: 6px;
+  background: var(--sp-bg-raised);
+  color: var(--sp-text);
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.sp-reopen:hover {
+  border-color: var(--sp-accent);
+}

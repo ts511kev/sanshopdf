@@ -1,0 +1,10 @@
+{
+  "extName": { "message": "SanshoPDF" },
+  "extDescription": { "message": "リンクのプレビュー、リンク枠、ダークモード、注釈に対応したPDFビューア" },
+  "viewerChoice": { "message": "PDFビューア" },
+  "useDefault": { "message": "ブラウザ標準のビューア" },
+  "useSansho": { "message": "SanshoPDF" },
+  "refresh": { "message": "選んだビューアでの再表示" },
+  "fileAccessOff": { "message": "パソコン内のPDFを開くには、この拡張機能の詳細で「ファイルの URL へのアクセスを許可する」をオンにしてください。" },
+  "openDetails": { "message": "拡張機能の詳細" }
+}

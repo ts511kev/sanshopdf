@@ -1,0 +1,15 @@
+node_modules/
+build/
+*.log
+samples/
+
+# Personal tool and editor settings (not part of shared development)
+.claude/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Notes for the AI assistant (not a specification)
+INSTRUCTION.md

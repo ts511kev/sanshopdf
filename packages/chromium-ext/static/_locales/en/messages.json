@@ -1,0 +1,10 @@
+{
+  "extName": { "message": "SanshoPDF" },
+  "extDescription": { "message": "PDF viewer with link previews, link frames, dark mode and annotations." },
+  "viewerChoice": { "message": "PDF viewer" },
+  "useDefault": { "message": "Browser's built-in viewer" },
+  "useSansho": { "message": "SanshoPDF" },
+  "refresh": { "message": "Reload with selected viewer" },
+  "fileAccessOff": { "message": "To open PDFs on this computer, turn on \"Allow access to file URLs\" in this extension's details." },
+  "openDetails": { "message": "Extension details" }
+}

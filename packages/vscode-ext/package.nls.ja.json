@@ -1,0 +1,4 @@
+{
+  "description": "リンクのプレビュー、リンク枠、ダークモード、SyncTeXに対応したPDFビューア",
+  "command.syncToPdf": "SanshoPDF: 該当箇所に移動"
+}

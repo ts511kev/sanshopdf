@@ -1,0 +1,23 @@
+{
+  "name": "sanshopdf",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/core",
+    "packages/standalone",
+    "packages/chromium-ext",
+    "packages/vscode-ext"
+  ],
+  "scripts": {
+    "icon": "node scripts/icon.mjs",
+    "build": "node scripts/icon.mjs && npm run build --workspaces --if-present",
+    "build:standalone": "node scripts/icon.mjs && npm run build -w @sanshopdf/standalone",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build:chromium": "node scripts/icon.mjs && npm run build -w @sanshopdf/chromium-ext",
+    "build:vscode": "node scripts/icon.mjs && npm run build -w packages/vscode-ext"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

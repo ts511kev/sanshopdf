@@ -1,0 +1,2 @@
+# Release builds (release/<version>/) are stored with Git LFS.
+release/** filter=lfs diff=lfs merge=lfs -text
