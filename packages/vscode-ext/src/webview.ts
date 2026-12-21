@@ -52,6 +52,7 @@ window.addEventListener("message", async (e) => {
   const m = e.data;
   switch (m?.type) {
     case "load":
+      viewer.setDestLabels(m.labels ?? null);
       for (const [k, p] of Object.entries((m.previewPrefs ?? {}) as Record<string, PreviewPrefs>)) previewPrefs.set(k, p);
       await viewer.open({ data: m.data, name: m.name }, m.location);
       break;
@@ -62,6 +63,7 @@ window.addEventListener("message", async (e) => {
       viewer.setBusy(true);
       break;
     case "reload":
+      viewer.setDestLabels(m.labels ?? null);
       // Keeps showing the current pages until the new ones are drawn.
       await viewer.reload(m.data);
       break;

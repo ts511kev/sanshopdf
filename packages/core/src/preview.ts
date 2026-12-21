@@ -23,10 +23,6 @@ interface Target {
   name?: string;
 }
 
-/**
- * The kind of a named destination, from the name LaTeX (hyperref) gives it:
- * "cite.knuth" -> "cite", "equation.2.1" -> "equation", "section*.3" -> "section*".
- */
 /** Colour group of a target tag (see .sp-pv-tag in styles.css). */
 export function tagKind(tag: string): string {
   const t = tag.toLowerCase().replace(/\*$/, "");
@@ -40,8 +36,25 @@ export function tagKind(tag: string): string {
   return "other";
 }
 
+/**
+ * The kind of a named destination, from the name LaTeX (hyperref) gives it:
+ * "cite.knuth" -> "cite", "equation.2.1" -> "equation", "section*.3" -> "section*".
+ */
 export function destTag(name: string | undefined): string | null {
   const m = name ? /^([A-Za-z][A-Za-z*]*)\./.exec(name) : null;
+  return m ? m[1] : null;
+}
+
+/**
+ * The name written in the .tex file for a destination: the citation key, which hyperref
+ * keeps in the name ("cite.knuth", biblatex "cite.0@knuth"), or the \label the host found
+ * for it (see SanshoViewer.setDestLabels).
+ */
+export function destLabel(name: string | undefined, labels: ReadonlyMap<string, string>): string | null {
+  if (!name) return null;
+  const known = labels.get(name);
+  if (known) return known;
+  const m = /^cite\.(?:\d+@)?(.+)$/.exec(name);
   return m ? m[1] : null;
 }
 
@@ -462,11 +475,17 @@ class PreviewWindow {
     }
     if (this.closed) return;
     const tag = destTag(name);
+    // The label from the .tex file says more than the tag, so it takes the tag's place.
+    const texLabel = destLabel(name, this.viewer.destLabels);
     const parts: HTMLElement[] = [];
-    if (tag) parts.push(h("span", { class: "sp-pv-tag", "data-part": "tag", "data-kind": tagKind(tag), title: name ?? "" }, tag));
+    if (tag || texLabel) {
+      const kind = tagKind(tag ?? "");
+      parts.push(h("span", { class: "sp-pv-tag", "data-part": "tag", "data-kind": kind }, texLabel ?? tag!));
+    }
     parts.push(h("span", { class: "sp-pv-where", "data-part": "page" }, t("targetPage").replace("{page}", label)));
     if (pct != null) parts.push(h("span", { class: "sp-pv-where", "data-part": "pos" }, t("targetPos").replace("{pct}", String(pct))));
     const full = [
+      texLabel ? `${t("targetLabel")}: ${texLabel}` : "",
       tag ? `${t("targetTag")}: ${name}` : "",
       t("targetPageFull").replace("{page}", label),
       pct != null ? t("targetPosFull").replace("{pct}", String(pct)) : "",

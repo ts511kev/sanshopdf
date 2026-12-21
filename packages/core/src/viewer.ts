@@ -80,6 +80,8 @@ export class SanshoViewer {
   readonly t: T;
   readonly features: Features;
   readonly previewMemory: PreviewMemory;
+  /** \label names by destination name, for the reference preview (see setDestLabels). */
+  destLabels: ReadonlyMap<string, string> = new Map();
   readonly eventBus: InstanceType<typeof EventBus>;
   readonly linkService: InstanceType<typeof PDFLinkService>;
   readonly pdfViewer: InstanceType<typeof PDFViewer>;
@@ -769,6 +771,15 @@ export class SanshoViewer {
 
   private hideToast() {
     this.root.querySelector(".sp-toast")?.classList.remove("sp-show");
+  }
+
+  /**
+   * Names written with \label in the .tex file, keyed by the destination name hyperref
+   * gave them (e.g. "equation.2.1" -> "eq:main"). Hosts that can read the .aux file pass
+   * them; previews opened afterwards show them. Null or an empty map clears them.
+   */
+  setDestLabels(labels: Record<string, string> | null) {
+    this.destLabels = new Map(Object.entries(labels ?? {}));
   }
 
   openView(target: "tab" | "window", location: ViewLocation) {

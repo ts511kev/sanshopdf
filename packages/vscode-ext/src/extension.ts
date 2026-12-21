@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { parseAux } from "./tex-labels";
 import { parseSyncTex, forwardSearch, reverseSearch, type SyncData } from "./synctex";
 
 const VIEW_TYPE = "sanshopdf.viewer";
@@ -66,7 +67,8 @@ class Preview {
     const forward = type === "load" ? this.provider.takePendingForward(this.uri) : undefined;
     // readFile may return a Node Buffer, which reaches the webview as { type, data: [...] };
     // a plain Uint8Array copy is passed through as binary.
-    await this.post({ type, data: new Uint8Array(data), name, location, previewPrefs: this.provider.previewPrefs() });
+    const labels = await readLabels(this.uri);
+    await this.post({ type, data: new Uint8Array(data), name, location, labels, previewPrefs: this.provider.previewPrefs() });
     // Opened for a jump from a .tex file: show that place once the document is in.
     if (forward) await this.post({ type: "forward", ...forward });
   }
@@ -106,6 +108,38 @@ class Preview {
     for (const d of this.disposables) d.dispose();
     this.disposables = [];
   }
+}
+
+/**
+ * \label names for the PDF's destinations, from the .aux file of the same name and the
+ * files it inputs. Empty when there is no .aux or it cannot be read.
+ */
+async function readLabels(pdf: vscode.Uri): Promise<Record<string, string>> {
+  const labels: Record<string, string> = {};
+  const dir = vscode.Uri.joinPath(pdf, "..");
+  const seen = new Set<string>();
+  const visit = async (uri: vscode.Uri, depth: number) => {
+    if (depth > 4 || seen.has(uri.toString()) || seen.size > 200) return;
+    seen.add(uri.toString());
+    let text: string;
+    try {
+      text = new TextDecoder("utf-8").decode(await vscode.workspace.fs.readFile(uri));
+    } catch {
+      return;
+    }
+    const found = parseAux(text);
+    for (const [anchor, label] of Object.entries(found.labels)) if (!(anchor in labels)) labels[anchor] = label;
+    for (const input of found.inputs) {
+      if (/^(\/|[A-Za-z]:)/.test(input) || input.includes("..")) continue;
+      await visit(vscode.Uri.joinPath(dir, input), depth + 1);
+    }
+  };
+  try {
+    await visit(pdf.with({ path: pdf.path.replace(/\.pdf$/i, "") + ".aux" }), 0);
+  } catch {
+    // Labels are extra information; the PDF shows without them.
+  }
+  return labels;
 }
 
 function looksComplete(data: Uint8Array) {
