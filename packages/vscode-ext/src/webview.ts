@@ -43,7 +43,11 @@ window.addEventListener("message", async (e) => {
     case "load":
       await viewer.open({ data: m.data, name: m.name }, m.location);
       break;
+    case "busy":
+      viewer.setBusy(true);
+      break;
     case "reload":
+      // Keeps showing the current pages until the new ones are drawn.
       await viewer.reload(m.data);
       break;
     case "forward":

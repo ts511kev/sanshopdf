@@ -58,11 +58,15 @@ class Preview {
       data = await this.read();
     }
     const name = this.uri.path.split("/").pop() || "document.pdf";
-    await this.post({ type, data, name, location });
+    // readFile may return a Node Buffer, which reaches the webview as { type, data: [...] };
+    // a plain Uint8Array copy is passed through as binary.
+    await this.post({ type, data: new Uint8Array(data), name, location });
   }
 
   private scheduleReload() {
     if (!this.ready) return;
+    // Show the busy mark at once; a TeX run may take a while to finish writing.
+    void this.post({ type: "busy" });
     clearTimeout(this.reloadTimer);
     this.reloadTimer = setTimeout(() => {
       this.provider.invalidateSyncTex(this.uri);

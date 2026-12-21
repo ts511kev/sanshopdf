@@ -14,6 +14,7 @@ import { AnimationManager } from "./animations";
 import { CommentManager } from "./comments";
 import { PdfjsL10n } from "./pdfjs-l10n";
 import { defaultOpenView, readChildRequest } from "./child-view";
+import { toBytes } from "./bytes";
 import { forgetDocument, rememberDocument, rememberedLocation, rememberLocation, restoreSession, startSession } from "./session";
 import {
   defaultFeatures,
@@ -184,6 +185,8 @@ export class SanshoViewer {
   // ---------------------------------------------------------------- loading
 
   async open(source: DocumentSource, location?: ViewLocation) {
+    // Hosts may hand over the bytes in other forms (see bytes.ts); keep a Uint8Array.
+    source = { ...source, data: toBytes(source.data) };
     if (this.loadingTask && this.loadingTask !== this.docTask) void this.loadingTask.destroy();
     const res = this.opts.resources;
     const params: any = {
@@ -289,8 +292,85 @@ export class SanshoViewer {
   /** Re-open the current document from new bytes, keeping the view position. */
   async reload(data: Uint8Array) {
     if (!this.source) return;
-    const loc = this.currentLocation();
-    await this.open({ ...this.source, data }, loc ?? undefined);
+    const at = this.currentLocation();
+    // Keep the zoom as chosen ("auto", "page-width" or a number), not just its current value.
+    const loc = at ? { ...at, scaleValue: String(this.pdfViewer.currentScaleValue) } : null;
+    this.setBusy(true);
+    // Keep a picture of the current pages on top until the new ones are drawn, so the
+    // view does not go blank while the new version loads.
+    const cover = this.coverView();
+    try {
+      const before = this.pdfDocument;
+      await this.open({ ...this.source, data }, loc ?? undefined);
+      if (this.pdfDocument !== before) await this.currentPageDrawn(4000);
+    } finally {
+      cover?.remove();
+      this.setBusy(false);
+    }
+  }
+
+  /** Show or hide the turning reload mark in the toolbar. */
+  setBusy(on: boolean) {
+    this.el.busy.hidden = !on;
+  }
+
+  /** A still picture of the visible pages, laid over the viewer. */
+  private coverView(): HTMLElement | null {
+    const box = this.container.getBoundingClientRect();
+    if (!box.width || !box.height) return null;
+    const host = this.main.getBoundingClientRect();
+    const ratio = window.devicePixelRatio || 1;
+    const canvas = document.createElement("canvas");
+    canvas.className = "sp-cover";
+    canvas.width = Math.round(box.width * ratio);
+    canvas.height = Math.round(box.height * ratio);
+    Object.assign(canvas.style, {
+      left: `${box.left - host.left}px`,
+      top: `${box.top - host.top}px`,
+      width: `${box.width}px`,
+      height: `${box.height}px`,
+    });
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.scale(ratio, ratio);
+    ctx.fillStyle = getComputedStyle(this.container).backgroundColor || "#808080";
+    ctx.fillRect(0, 0, box.width, box.height);
+    for (const page of this.container.querySelectorAll<HTMLElement>(".page")) {
+      const r = page.getBoundingClientRect();
+      if (r.bottom < box.top || r.top > box.bottom || r.right < box.left || r.left > box.right) continue;
+      const x = r.left - box.left;
+      const y = r.top - box.top;
+      const src = page.querySelector<HTMLCanvasElement>(".canvasWrapper canvas");
+      // Dark mode inverts pages with a CSS filter; draw them the same way.
+      const filter = getComputedStyle(page).filter;
+      ctx.filter = filter && filter !== "none" ? filter : "none";
+      if (src && src.width) ctx.drawImage(src, x, y, r.width, r.height);
+      else {
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(x, y, r.width, r.height);
+      }
+      ctx.filter = "none";
+    }
+    this.main.append(canvas);
+    return canvas;
+  }
+
+  /** Resolves once the page in view has been drawn (or after `ms`). */
+  private currentPageDrawn(ms: number) {
+    return new Promise<void>((resolve) => {
+      const want = this.pdfViewer.currentPageNumber;
+      const timer = setTimeout(finish, ms);
+      const on = (e: any) => {
+        if (e.pageNumber === want) finish();
+      };
+      function finish() {
+        clearTimeout(timer);
+        bus.off("pagerendered", on);
+        resolve();
+      }
+      const bus = this.eventBus;
+      bus.on("pagerendered", on);
+    });
   }
 
   currentLocation(): ViewLocation | null {
@@ -420,7 +500,10 @@ export class SanshoViewer {
       if (i) bar.append(sep());
       bar.append(h("div", { class: "sp-group" }, ...g));
     });
-    bar.append(h("div", { class: "sp-spacer" }));
+    // Free space between the button groups; the reload mark turns here while busy.
+    el.busy = h("div", { class: "sp-busy", role: "status", title: t("reloading"), "aria-label": t("reloading"), html: icons.reload });
+    el.busy.hidden = true;
+    bar.append(h("div", { class: "sp-spacer" }, el.busy));
     if (viewGroup.length) bar.append(h("div", { class: "sp-group" }, ...viewGroup));
     if (infoGroup.length) bar.append(sep(), h("div", { class: "sp-group" }, ...infoGroup));
     return bar;
