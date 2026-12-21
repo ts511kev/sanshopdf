@@ -206,6 +206,7 @@ export class SanshoViewer {
   async open(source: DocumentSource, location?: ViewLocation) {
     // Hosts may hand over the bytes in other forms (see bytes.ts); keep a Uint8Array.
     source = { ...source, data: toBytes(source.data) };
+    this.showLoading(true);
     if (this.loadingTask && this.loadingTask !== this.docTask) void this.loadingTask.destroy();
     const res = this.opts.resources;
     const params: any = {
@@ -243,7 +244,10 @@ export class SanshoViewer {
     try {
       doc = await task.promise;
     } catch (e) {
-      if (this.loadingTask === task) this.toast(this.t("loadError"));
+      if (this.loadingTask === task) {
+        this.showLoading(false);
+        this.toast(this.t("loadError"));
+      }
       console.error(e);
       return;
     }
@@ -296,6 +300,9 @@ export class SanshoViewer {
 
     await pagesInit;
     if (this.pdfDocument !== doc) return;
+    void this.currentPageDrawn(3000).then(() => {
+      if (this.pdfDocument === doc) this.showLoading(false);
+    });
     if (location) {
       if (location.scaleValue) this.pdfViewer.currentScaleValue = location.scaleValue;
       else if (location.scale) this.pdfViewer.currentScale = location.scale;
@@ -477,7 +484,7 @@ export class SanshoViewer {
     el.zoomReset = iconButton("zoomReset", t("zoomReset"), () => this.resetZoom());
 
     const tools: Tool[] = ["select", "text", "marker", "pen"];
-    for (const tool of tools) el[`tool-${tool}`] = iconButton(tool, t(tool), () => this.setTool(tool));
+    for (const tool of tools) el[`tool-${tool}`] = iconButton(tool, t(tool), () => this.setTool(tool), "sp-tool");
     el.color = h("input", {
       type: "color",
       class: "sp-color",
@@ -488,6 +495,7 @@ export class SanshoViewer {
     });
 
     this.root.style.setProperty("--sp-marker", this.colors.marker);
+    for (const x of ["text", "marker", "pen"] as Tool[]) el[`tool-${x}`].style.setProperty("--sp-tool-color", this.colors[x]);
 
     el.linkFrames = iconButton("linkFrames", t("linkFrames"), () => this.toggleLinkFrames());
     el.dark = iconButton("dark", t("dark"), () => this.toggleDark());
@@ -660,6 +668,7 @@ export class SanshoViewer {
     if (!this.features.annotate) return;
     this.tool = tool;
     for (const x of ["select", "text", "marker", "pen"] as Tool[]) setPressed(this.el[`tool-${x}`], x === tool);
+    this.showToolColor();
     (this.el.color as HTMLInputElement).value = this.colors[tool];
     (this.el.color as HTMLInputElement).disabled = tool === "select";
     if (!this.pdfDocument) return;
@@ -676,7 +685,13 @@ export class SanshoViewer {
   private setColor(value: string) {
     this.colors[this.tool] = value;
     if (this.tool === "marker") this.root.style.setProperty("--sp-marker", value);
+    this.showToolColor();
     if (this.tool !== "select") this.applyColor(this.tool);
+  }
+
+  /** A bar in the drawing colour under the chosen tool's button. */
+  private showToolColor() {
+    for (const x of ["text", "marker", "pen"] as Tool[]) this.el[`tool-${x}`].style.setProperty("--sp-tool-color", this.colors[x]);
   }
 
   private applyColor(tool: Exclude<Tool, "select">) {
@@ -756,6 +771,30 @@ export class SanshoViewer {
   openView(target: "tab" | "window", location: ViewLocation) {
     if (!this.source) return;
     (this.opts.openView ?? defaultOpenView)(target, this.source, location);
+  }
+
+  private skeleton: HTMLElement | null = null;
+
+  /**
+   * Page-shaped placeholders while a document is fetched and its first page drawn. Not
+   * used for reloads, which keep a picture of the previous pages instead (see reload).
+   */
+  showLoading(on: boolean) {
+    if (on) {
+      if (this.skeleton || !this.el.busy.hidden) return;
+      this.showEmpty(false);
+      this.skeleton = h(
+        "div",
+        { class: "sp-skeleton", role: "status", "aria-label": this.t("loading") },
+        h("div", { class: "sp-skel-page" }, h("i"), h("i"), h("i"), h("i")),
+        h("div", { class: "sp-skel-page" }, h("i"), h("i"), h("i"), h("i")),
+      );
+      this.main.append(this.skeleton);
+    } else if (this.skeleton) {
+      this.skeleton.remove();
+      this.skeleton = null;
+      if (!this.pdfDocument) this.showEmpty(true);
+    }
   }
 
   private showEmpty(on: boolean) {

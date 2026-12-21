@@ -26,6 +26,19 @@ interface Target {
  * The kind of a named destination, from the name LaTeX (hyperref) gives it:
  * "cite.knuth" -> "cite", "equation.2.1" -> "equation", "section*.3" -> "section*".
  */
+/** Colour group of a target tag (see .sp-pv-tag in styles.css). */
+export function tagKind(tag: string): string {
+  const t = tag.toLowerCase().replace(/\*$/, "");
+  if (/^(cite|bib)/.test(t)) return "cite";
+  if (/^(equation|eq|align|gather|multline|amsmath)/.test(t)) return "equation";
+  if (/^(part|chapter|section|subsection|subsubsection|paragraph|subparagraph|appendix|toc)/.test(t)) return "section";
+  if (/^(figure|table|subfigure|subtable|lstlisting|listing|algorithm)/.test(t)) return "float";
+  if (/^(theorem|lemma|corollary|proposition|definition|remark|example|proof|thm|lem|cor|prop|defn?)/.test(t)) return "theorem";
+  if (/^(item|enumi|footnote|hfootnote|note)/.test(t)) return "note";
+  if (t === "page") return "page";
+  return "other";
+}
+
 export function destTag(name: string | undefined): string | null {
   const m = name ? /^([A-Za-z][A-Za-z*]*)\./.exec(name) : null;
   return m ? m[1] : null;
@@ -424,7 +437,7 @@ class PreviewWindow {
     if (this.closed) return;
     const tag = destTag(name);
     const parts: HTMLElement[] = [];
-    if (tag) parts.push(h("span", { class: "sp-pv-tag", "data-part": "tag", title: name ?? "" }, tag));
+    if (tag) parts.push(h("span", { class: "sp-pv-tag", "data-part": "tag", "data-kind": tagKind(tag), title: name ?? "" }, tag));
     parts.push(h("span", { class: "sp-pv-where", "data-part": "page" }, t("targetPage").replace("{page}", label)));
     if (pct != null) parts.push(h("span", { class: "sp-pv-where", "data-part": "pos" }, t("targetPos").replace("{pct}", String(pct))));
     const full = [

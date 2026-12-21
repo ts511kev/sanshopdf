@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Simplified for 16 px: thicker strokes, fewer and larger leaves and berries -->
+  <path d="M50 14H168L222 68V230A14 14 0 0 1 208 244H50A14 14 0 0 1 36 230V28A14 14 0 0 1 50 14Z"
+        fill="#faf8f0" stroke="#d93025" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M168 14V68H222Z" fill="#f2c9c4" stroke="#d93025" stroke-width="14" stroke-linejoin="round"/>
+  <g stroke="#d93025" stroke-width="22" stroke-linecap="round">
+    <path d="M74 66H140"/>
+    <path d="M74 106H176"/>
+  </g>
+  <g fill="#3f9a35">
+    <ellipse cx="112" cy="166" rx="30" ry="15" transform="rotate(-100 112 166)"/>
+    <ellipse cx="140" cy="200" rx="30" ry="15" transform="rotate(20 140 200)"/>
+    <ellipse cx="156" cy="130" rx="30" ry="15" transform="rotate(-100 156 130)"/>
+    <ellipse cx="184" cy="164" rx="30" ry="15" transform="rotate(20 184 164)"/>
+    <ellipse cx="196" cy="118" rx="28" ry="14" transform="rotate(-40 196 118)"/>
+  </g>
+  <path d="M70 226L190 132" stroke="#2c6e28" stroke-width="14" stroke-linecap="round"/>
+  <g fill="#d6402a" stroke="#962416" stroke-width="5">
+    <circle cx="86" cy="178" r="19"/>
+    <circle cx="76" cy="212" r="16"/>
+  </g>
+</svg>

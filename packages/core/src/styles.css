@@ -10,7 +10,7 @@
   --sp-hover: rgba(0, 0, 0, 0.07);
   --sp-active: rgba(201, 100, 66, 0.16);
   --sp-accent: #c96442;
-  --sp-page-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  --sp-page-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), 0 6px 18px rgba(0, 0, 0, 0.22);
   --sp-link-internal: #e0321f;
   --sp-link-external: #35d63a;
   --sp-viewer-bg: #3a3d44;
@@ -37,7 +37,7 @@
   --sp-hover: rgba(255, 255, 255, 0.08);
   --sp-active: rgba(217, 119, 87, 0.24);
   --sp-accent: #d97757;
-  --sp-page-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  --sp-page-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 22px rgba(0, 0, 0, 0.45);
   --sp-viewer-bg: #1c1d21;
   color-scheme: dark;
 }
@@ -81,8 +81,9 @@
 }
 .sp-sep {
   width: 1px;
-  height: 22px;
-  margin: 0 4px;
+  height: 18px;
+  margin: 0 8px;
+  border-radius: 1px;
   background: var(--sp-border);
 }
 .sp-spacer {
@@ -137,6 +138,21 @@
 .sp-btn[aria-pressed="true"] {
   background: var(--sp-active);
   color: var(--sp-accent);
+}
+/* Drawing tools: a bar in the drawing colour under the chosen one */
+.sp-tool {
+  position: relative;
+}
+.sp-tool[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 2px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--sp-tool-color, transparent);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
 }
 .sp-btn:disabled {
   opacity: 0.35;
@@ -317,10 +333,56 @@
 .sp-root .pdfViewer .page {
   box-shadow: var(--sp-page-shadow);
   border: 0;
-  margin: 10px auto;
+  border-radius: 2px;
+  margin: 16px auto;
 }
 .sp-root .pdfViewer.removePageBorders .page {
-  margin: 10px auto;
+  margin: 16px auto;
+}
+/* Page-shaped placeholders while a document loads */
+.sp-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding-top: 16px;
+  background: var(--sp-viewer-bg);
+  pointer-events: none;
+}
+.sp-skel-page {
+  flex: none;
+  width: min(80%, 640px);
+  aspect-ratio: 210 / 297;
+  border-radius: 2px;
+  padding: 9% 10%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  background-image: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.08) 50%, transparent 70%);
+  background-size: 250% 100%;
+  animation: sp-shimmer 1.4s ease-in-out infinite;
+}
+.sp-skel-page i {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.sp-skel-page i:nth-child(1) { width: 45%; height: 16px; margin-bottom: 8px; }
+.sp-skel-page i:nth-child(2) { width: 100%; }
+.sp-skel-page i:nth-child(3) { width: 92%; }
+.sp-skel-page i:nth-child(4) { width: 70%; }
+@keyframes sp-shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-skel-page { animation: none; }
 }
 .sp-panning,
 .sp-panning * {
@@ -579,13 +641,22 @@
 .sp-pv-info [hidden] {
   display: none;
 }
+/* Target tag, coloured by kind */
 .sp-pv-tag {
+  --sp-tag: #ffb066;
   padding: 0 6px;
   border-radius: 4px;
-  background: rgba(255, 140, 26, 0.2);
-  color: #ffb066;
+  background: color-mix(in srgb, var(--sp-tag) 22%, transparent);
+  color: var(--sp-tag);
   font-weight: 600;
 }
+.sp-pv-tag[data-kind="equation"] { --sp-tag: #7cb8ff; }
+.sp-pv-tag[data-kind="section"] { --sp-tag: #7ddc8a; }
+.sp-pv-tag[data-kind="float"] { --sp-tag: #c9a2ff; }
+.sp-pv-tag[data-kind="theorem"] { --sp-tag: #ff9ac4; }
+.sp-pv-tag[data-kind="note"] { --sp-tag: #5ed6cf; }
+.sp-pv-tag[data-kind="page"],
+.sp-pv-tag[data-kind="other"] { --sp-tag: #c3cad9; }
 .sp-pv-where {
   color: var(--sp-text);
 }

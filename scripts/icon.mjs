@@ -1,4 +1,5 @@
 // Tool icon. icon/icon.svg is the original; edit it with any text or vector editor.
+// icon/icon-small.svg is a simplified drawing used for the 16 px size, where fine detail blurs.
 //   node scripts/icon.mjs -> icon/build/icon-{16,32,48,128}.png and icon-{size}-gray.png
 // The gray set marks the extension as inactive (browser's own viewer selected).
 import { readFileSync, writeFileSync, mkdirSync, existsSync, mkdtempSync, rmSync, copyFileSync } from "node:fs";
@@ -10,6 +11,8 @@ import zlib from "node:zlib";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "icon", "icon.svg");
+const SRC_SMALL = join(ROOT, "icon", "icon-small.svg");
+const SMALL_MAX = 16;
 const OUT = join(ROOT, "icon", "build");
 const SIZES = [16, 32, 48, 128];
 
@@ -219,10 +222,11 @@ function renderSvg(svgText) {
 
 // ---------------------------------------------------------------- main
 
-const svg = readFileSync(SRC, "utf8");
-const { color, gray } = renderSvg(svg);
+const full = renderSvg(readFileSync(SRC, "utf8"));
+const small = existsSync(SRC_SMALL) ? renderSvg(readFileSync(SRC_SMALL, "utf8")) : full;
 mkdirSync(OUT, { recursive: true });
 for (const s of SIZES) {
+  const { color, gray } = s <= SMALL_MAX ? small : full;
   writeFileSync(join(OUT, `icon-${s}.png`), encodePng(s, s, resize(color, s)));
   writeFileSync(join(OUT, `icon-${s}-gray.png`), encodePng(s, s, resize(gray, s)));
 }

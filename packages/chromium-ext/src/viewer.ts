@@ -53,10 +53,12 @@ function nameFrom(url: string) {
 
 async function load(url: string) {
   document.title = nameFrom(url);
+  viewer.showLoading(true);
   try {
     let data: ArrayBuffer;
     if (url.startsWith("file:")) {
       if (ext.extension?.isAllowedFileSchemeAccess && !(await ext.extension.isAllowedFileSchemeAccess())) {
+        viewer.showLoading(false);
         viewer.toast(ext.i18n.getMessage("fileAccessOff"), 15000);
         return;
       }
@@ -69,6 +71,7 @@ async function load(url: string) {
     await viewer.open({ data: new Uint8Array(data), name: nameFrom(url), url });
   } catch (e) {
     console.error(e);
+    viewer.showLoading(false);
     viewer.toast(viewer.t("loadError"), 5000);
   }
 }
