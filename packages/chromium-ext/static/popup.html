@@ -3,47 +3,68 @@
 <head>
 <meta charset="utf-8">
 <style>
-  :root { color-scheme: light dark; --bg:#fbfaf7; --fg:#2b2a27; --muted:#6f6c64; --border:#d9d6cb; --accent:#c96442; --hover:rgba(0,0,0,.07); }
-  @media (prefers-color-scheme: dark) { :root { --bg:#30302e; --fg:#e5e3da; --muted:#a3a097; --border:#45443f; --accent:#d97757; --hover:rgba(255,255,255,.08); } }
-  body { margin:0; width:260px; background:var(--bg); color:var(--fg); font:13px/1.5 system-ui,"Segoe UI","Yu Gothic UI",sans-serif; }
-  header { display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:1px solid var(--border); font-weight:600; }
-  header img { width:20px; height:20px; }
-  fieldset { border:0; margin:0; padding:8px 12px; }
-  legend { color:var(--muted); font-size:12px; padding:0; margin-bottom:4px; }
-  label { display:flex; align-items:center; gap:8px; padding:5px 6px; border-radius:6px; cursor:pointer; }
-  label:hover { background:var(--hover); }
-  input[type=radio] { accent-color:var(--accent); margin:0; }
-  .row { display:flex; justify-content:flex-end; padding:4px 12px 10px; }
-  button.icon { width:32px; height:32px; border:1px solid var(--border); border-radius:8px; background:transparent; color:var(--fg); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+  :root { color-scheme: light dark; --bg:#fbfaf7; --card:#ffffff; --fg:#2b2a27; --muted:#6f6c64; --border:#e3e0d6; --accent:#c96442; --accent-soft:rgba(201,100,66,.10); --hover:rgba(0,0,0,.05); --shadow:0 1px 2px rgba(0,0,0,.06); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#262624; --card:#30302e; --fg:#e5e3da; --muted:#a3a097; --border:#45443f; --accent:#d97757; --accent-soft:rgba(217,119,87,.16); --hover:rgba(255,255,255,.06); --shadow:none; } }
+  * { box-sizing:border-box; }
+  body { margin:0; width:288px; background:var(--bg); color:var(--fg); font:13px/1.45 system-ui,"Segoe UI","Yu Gothic UI",sans-serif; }
+  header { display:flex; align-items:center; gap:10px; padding:14px 16px 12px; }
+  header img { width:28px; height:28px; }
+  header .name { font-weight:650; font-size:14.5px; letter-spacing:.01em; }
+  header .ver { margin-left:auto; padding:1px 8px; border-radius:999px; background:var(--hover); color:var(--muted); font-size:11px; font-variant-numeric:tabular-nums; }
+  section { padding:4px 12px 12px; }
+  .head { display:flex; align-items:center; justify-content:space-between; min-height:28px; padding:0 4px 4px; color:var(--muted); font-size:11.5px; font-weight:600; letter-spacing:.04em; }
+  /* Viewer choice: two cards, the chosen one outlined in the accent colour */
+  .choice { display:grid; gap:6px; }
+  .opt { position:relative; display:flex; align-items:center; gap:10px; padding:9px 12px; border:1px solid var(--border); border-radius:10px; background:var(--card); box-shadow:var(--shadow); cursor:pointer; transition:border-color .15s, background .15s; }
+  .opt:hover { border-color:color-mix(in srgb, var(--accent) 45%, var(--border)); }
+  .opt input { position:absolute; opacity:0; pointer-events:none; }
+  .opt .glyph { width:22px; height:22px; flex:none; display:grid; place-items:center; color:var(--muted); }
+  .opt .glyph img { width:20px; height:20px; }
+  .opt .label { flex:1; }
+  .opt .check { width:18px; height:18px; flex:none; border-radius:50%; border:1.5px solid var(--border); display:grid; place-items:center; transition:all .15s; }
+  .opt .check svg { opacity:0; }
+  .opt:has(input:checked) { border-color:var(--accent); background:var(--accent-soft); }
+  .opt:has(input:checked) .check { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .opt:has(input:checked) .check svg { opacity:1; }
+  .opt:has(input:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; }
+  button.icon { width:28px; height:28px; border:0; border-radius:8px; background:transparent; color:var(--muted); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
   button.icon:hover { background:var(--hover); color:var(--accent); }
-  .menu { border-top:1px solid var(--border); padding:8px 12px 10px; }
-  .menu .legend { color:var(--muted); font-size:12px; margin-bottom:4px; }
-  .menu button { display:flex; align-items:center; gap:8px; width:100%; padding:5px 6px; border:0; border-radius:6px; background:transparent; color:var(--fg); font:inherit; text-align:left; cursor:pointer; }
-  .menu button:hover { background:var(--hover); }
-  .menu button:hover svg { color:var(--accent); }
-  #fileNote { margin:0 12px 10px; padding:8px; border-radius:6px; background:var(--hover); font-size:12px; }
-  #fileNote button { margin-top:6px; border:0; background:none; color:var(--accent); cursor:pointer; padding:0; font:inherit; text-decoration:underline; }
+  /* Open-blank actions */
+  .list { border:1px solid var(--border); border-radius:10px; background:var(--card); box-shadow:var(--shadow); overflow:hidden; }
+  .list button { display:flex; align-items:center; gap:10px; width:100%; padding:8px 12px; border:0; background:transparent; color:var(--fg); font:inherit; text-align:left; cursor:pointer; }
+  .list button + button { border-top:1px solid var(--border); }
+  .list button:hover { background:var(--hover); }
+  .list .tile { width:26px; height:26px; flex:none; border-radius:7px; display:grid; place-items:center; background:var(--hover); color:var(--muted); transition:all .15s; }
+  .list button:hover .tile { background:var(--accent-soft); color:var(--accent); }
+  .list .chev { margin-left:auto; color:var(--muted); opacity:0; transition:opacity .15s; }
+  .list button:hover .chev { opacity:1; }
+  #fileNote { display:flex; gap:8px; margin:0 12px 12px; padding:10px 12px; border-radius:10px; background:var(--accent-soft); font-size:12px; }
+  #fileNote[hidden] { display:none; }
+  #fileNote svg { flex:none; color:var(--accent); margin-top:1px; }
+  #fileNote button { margin-top:4px; border:0; background:none; color:var(--accent); cursor:pointer; padding:0; font:inherit; font-weight:600; }
+  #fileNote button:hover { text-decoration:underline; }
 </style>
 </head>
 <body>
-<header><img src="icons/icon-32.png" alt=""><span data-msg="extName"></span></header>
-<fieldset>
-  <legend data-msg="viewerChoice"></legend>
-  <label><input type="radio" name="mode" value="default"><span data-msg="useDefault"></span></label>
-  <label><input type="radio" name="mode" value="sansho"><span data-msg="useSansho"></span></label>
-</fieldset>
-<div class="row">
-  <button id="refresh" class="icon" type="button" data-title="refresh">
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
-  </button>
-</div>
-<div class="menu">
-  <div class="legend" data-msg="openBlank"></div>
-  <button id="openTab" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="8.5" height="13" rx="1"/><path d="M2.5 9.5H11"/><rect x="13" y="5.5" width="8.5" height="13" rx="1" stroke-width="2.4"/><path d="M13 9.5h8.5" stroke-width="2"/></svg><span data-msg="openInNewTab"></span></button>
-  <button id="openWindow" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="12" height="10" rx="1"/><rect x="9.5" y="10.5" width="12" height="10" rx="1" stroke-width="2.4" fill="var(--bg)"/></svg><span data-msg="openInNewWindow"></span></button>
-  <button id="openHere" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 8.5h18"/><path d="M12 11.5v5M9.5 14l2.5 2.5 2.5-2.5"/></svg><span data-msg="openInThisWindow"></span></button>
-</div>
-<div id="fileNote" hidden><span data-msg="fileAccessOff"></span><br><button id="details" type="button" data-msg="openDetails"></button></div>
+<header><img src="icons/icon-32.png" alt=""><span class="name" data-msg="extName"></span><span class="ver" id="version"></span></header>
+<section>
+  <div class="head"><span data-msg="viewerChoice"></span>
+    <button id="refresh" class="icon" type="button" data-title="refresh"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 9A8 8 0 0 0 5 7.5"/><path d="M5 3.5v4h4"/><path d="M4.5 15a8 8 0 0 0 14.5 1.5"/><path d="M19 20.5v-4h-4"/></svg></button>
+  </div>
+  <div class="choice" role="radiogroup">
+    <label class="opt"><input type="radio" name="mode" value="sansho"><span class="glyph"><img src="icons/icon-32.png" alt=""></span><span class="label" data-msg="useSansho"></span><span class="check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></label>
+    <label class="opt"><input type="radio" name="mode" value="default"><span class="glyph"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18"/><path d="M6 6.3h.01M8.5 6.3h.01" stroke-width="2"/></svg></span><span class="label" data-msg="useDefault"></span><span class="check"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></label>
+  </div>
+</section>
+<section>
+  <div class="head"><span data-msg="openBlank"></span></div>
+  <div class="list">
+    <button id="openTab" type="button"><span class="tile"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="8.5" height="13" rx="1"/><path d="M2.5 9.5H11"/><rect x="13" y="5.5" width="8.5" height="13" rx="1" stroke-width="2.4"/><path d="M13 9.5h8.5" stroke-width="2"/></svg></span><span data-msg="openInNewTab"></span><svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button id="openWindow" type="button"><span class="tile"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="12" height="10" rx="1"/><rect x="9.5" y="10.5" width="12" height="10" rx="1" stroke-width="2.4" fill="var(--card)"/></svg></span><span data-msg="openInNewWindow"></span><svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button id="openHere" type="button"><span class="tile"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 8.5h18"/><path d="M12 11.5v5M9.5 14l2.5 2.5 2.5-2.5"/></svg></span><span data-msg="openInThisWindow"></span><svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div>
+</section>
+<div id="fileNote" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg><div><span data-msg="fileAccessOff"></span><br><button id="details" type="button" data-msg="openDetails"></button></div></div>
 <script type="module" src="popup.js"></script>
 </body>
 </html>

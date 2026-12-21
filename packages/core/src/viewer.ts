@@ -487,6 +487,8 @@ export class SanshoViewer {
       oninput: (e: Event) => this.setColor((e.target as HTMLInputElement).value),
     });
 
+    this.root.style.setProperty("--sp-marker", this.colors.marker);
+
     el.linkFrames = iconButton("linkFrames", t("linkFrames"), () => this.toggleLinkFrames());
     el.dark = iconButton("dark", t("dark"), () => this.toggleDark());
     el.find = iconButton("find", t("find"), () => this.toggleFind());
@@ -673,6 +675,7 @@ export class SanshoViewer {
 
   private setColor(value: string) {
     this.colors[this.tool] = value;
+    if (this.tool === "marker") this.root.style.setProperty("--sp-marker", value);
     if (this.tool !== "select") this.applyColor(this.tool);
   }
 

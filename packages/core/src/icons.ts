@@ -23,8 +23,9 @@ export const icons = {
   text: svg(`<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M8 8h8M12 8v9"/>`),
   // Two arrows chasing each other round a circle (reloading).
   reload: svg(`<path d="M19.5 9A8 8 0 0 0 5 7.5"/><path d="M5 3.5v4h4"/><path d="M4.5 15a8 8 0 0 0 14.5 1.5"/><path d="M19 20.5v-4h-4"/>`),
-  // Chisel-tip highlighter over the band it leaves.
-  marker: svg(`<rect x="2.5" y="18.5" width="11" height="3.5" rx=".8" fill="currentColor" stroke="none" opacity=".5"/><path d="M15 3.5 20.5 9 12.5 17 7 11.5Z"/><path d="M9.6 9 15 14.4"/><path d="M7 11.5 4.5 17.5 6.5 19.5 12.5 17"/>`),
+  // Highlighter (cap seam, tapering neck, chisel tip) over the band it leaves, drawn in the
+  // marker's current colour.
+  marker: svg(`<rect x="2" y="19" width="12.5" height="3" rx="1" fill="var(--sp-marker, #ffd400)" stroke="none"/><g transform="translate(-1.6 1.4) rotate(45 12 12)"><rect x="8.5" y="2.5" width="7" height="9" rx="1.5"/><path d="M8.5 6.2h7"/><path d="M8.5 11.5h7l-1.3 2.6h-4.4Z"/><path d="M9.8 14.1h4.4v2l-4.4 1.3Z" fill="currentColor"/></g>`),
   pen: svg(`<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="M14.5 5.5l3 3"/>`),
   // Dashed frame (= link frame) around two interlocking chain links. The mask cuts the
   // first link where the second passes over it, so the crossing reads on any background.

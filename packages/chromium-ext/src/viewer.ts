@@ -1,5 +1,5 @@
 import { SanshoViewer, type LicenseEntry } from "@sanshopdf/core";
-import { ext, pathFromViewerUrl, viewerUrl } from "./shared";
+import { ext, getMode, pathFromViewerUrl, viewerUrl } from "./shared";
 
 declare const __SP_LICENSES__: LicenseEntry[];
 
@@ -73,4 +73,21 @@ async function load(url: string) {
   }
 }
 
-if (path && !SanshoViewer.isChildView()) void load(path);
+/**
+ * The browser's own viewer was chosen while this tab showed SanshoPDF: a reload (the
+ * browser's button) hands the PDF back to the browser instead of showing it here again.
+ */
+async function start(url: string) {
+  if ((await getMode()) === "default") {
+    if (url.startsWith("file:")) {
+      // Extension pages cannot navigate to file: themselves; the tabs API can.
+      const tab = await ext.tabs.getCurrent();
+      if (tab?.id != null) return void ext.tabs.update(tab.id, { url });
+    } else {
+      return location.replace(url);
+    }
+  }
+  await load(url);
+}
+
+if (path && !SanshoViewer.isChildView()) void start(path);

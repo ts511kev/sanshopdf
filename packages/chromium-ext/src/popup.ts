@@ -9,6 +9,7 @@ for (const el of document.querySelectorAll<HTMLElement>("[data-title]")) {
 }
 
 const radios = [...document.querySelectorAll<HTMLInputElement>("input[name=mode]")];
+document.getElementById("version")!.textContent = `v${ext.runtime.getManifest().version}`;
 
 async function init() {
   const mode = await getMode();
