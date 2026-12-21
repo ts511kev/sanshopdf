@@ -36,14 +36,14 @@
 
 現時点で、次の4つの方式で提供中。
 
-| 形 | 使い方 | 出力 |
-| --- | --- | --- |
-| 単一HTML | ファイル1つをブラウザで開くだけ。インストール不要・オフライン動作 | `SanshoPDF-<版>.html`（約2.5 MB） |
-| Chromium版ブラウザ拡張（Chrome / Edge） | ブラウザで開いたPDFをSanshoPDFで表示 | `SanshoPDF-chromium-<版>.zip` |
-| Firefox版ブラウザ拡張 | ブラウザで開いたPDFをSanshoPDFで表示 | `SanshoPDF-firefox-<版>.zip` |
-| VSCode拡張 | VSCodeでのPDF表示に対応。LaTeXのSyncTeXに対応 | `SanshoPDF-vscode-<版>.vsix` |
+| 形 | 使い方 |
+| --- | --- |
+| 単一HTML | ファイル1つをブラウザで開くだけ。インストール不要・オフライン動作 |
+| Chromium版ブラウザ拡張（Chrome / Edge） | ブラウザで開いたPDFをSanshoPDFで表示 |
+| Firefox版ブラウザ拡張 | ブラウザで開いたPDFをSanshoPDFで表示 |
+| VSCode拡張 | VSCodeでのPDF表示に対応。LaTeXのSyncTeXに対応 |
 
-配布物は [Releases](https://github.com/ts511kev/sanshopdf/releases) からダウンロードできる。リポジトリの `release/<版>/`（例: `release/0.1.0/`）にも置いてある。
+配布物は [Releases](https://github.com/ts511kev/sanshopdf/releases) からダウンロードできる。
 
 ## 機能
 
@@ -71,11 +71,11 @@ LaTeXのanimateパッケージで作成した動画を表示できる。本ツ�
 
 ### 単一HTML
 
-SanshoPDF-<版>.htmlをブラウザで開くだけ。
+Releases の `SanshoPDF-<版>.html` をブラウザで開くだけ。
 
 ### Chromium版ブラウザ拡張
 
-ChromeでもEdgeでも、まず `release/<版>/SanshoPDF-chromium-<版>.zip` を、どこでもいいが消さない場所に展開しておく。
+ChromeでもEdgeでも、まず Releases の `SanshoPDF-chromium-<版>.zip` を、どこでもいいが消さない場所に展開しておく。
 
 #### Chrome
 
@@ -98,10 +98,11 @@ ChromeでもEdgeでも、まず `release/<版>/SanshoPDF-chromium-<版>.zip` を
 
 ### Firefox版ブラウザ拡張
 
-Firefoxの通常版は、Mozillaの署名がある拡張機能しか常用として入れられない。署名はまだしていないので、今は試用として一時的に読み込む（Firefoxを終了すると外れる）。
+> [!NOTE]
+> Firefox版は、今のところ一時的な読み込みでの利用のみ（Firefoxを終了すると外れる）。Firefoxの通常版は Mozilla の署名がある拡張機能しか常用として入れられないため、Firefox アドオン（addons.mozilla.org）への登録を予定している。
 
 1. アドレスバーに `about:debugging#/runtime/this-firefox` と入力して開く。
-2. 「一時的なアドオンを読み込む」を押し、`release/<版>/SanshoPDF-firefox-<版>.zip` を選ぶ。
+2. 「一時的なアドオンを読み込む」を押し、Releases の `SanshoPDF-firefox-<版>.zip` を選ぶ。
 3. ツールバーのパズルのアイコン（拡張機能）から SanshoPDF をピン留めしておくと、ボタンをすぐ押せる。
 4. SanshoPDF のメニューに「すべてのWebサイトへのアクセスを許可してください」と出たときは、「アクセスを許可」を押す。
 
@@ -109,7 +110,7 @@ Firefoxの通常版は、Mozillaの署名がある拡張機能しか常用とし
 
 ### VSCode拡張のインストール
 
-`release/<版>/SanshoPDF-vscode-<版>.vsix` を、VS Codeの拡張機能ビューの「…」→「VSIX からのインストール」で入れる。
+Releases の `SanshoPDF-vscode-<版>.vsix` を、VS Codeの拡張機能ビューの「…」→「VSIX からのインストール」で入れる。
 
 ## ビルド
 Node.jsが必要。
@@ -118,41 +119,10 @@ Node.jsが必要。
 npm install
 ```
 
-一括ビルド:
+ビルド（配布物は `release/<版>/` にできる）:
 ```powershell
 npm run build
 ```
-
-個別ビルド:
-
-| コマンド | 内容 |
-| --- | --- |
-| `npm run build:standalone` | 単一HTML |
-| `npm run build:chromium` | Chromium版ブラウザ拡張（Chrome / Edge） |
-| `npm run build:firefox` | Firefox版ブラウザ拡張 |
-| `npm run build:vscode` | VS Code拡張（`.vsix` まで作成） |
-| `npm run typecheck` | TypeScriptの型チェック |
-| `npm run icon` | `icon/icon.svg` から各サイズのアイコンを生成 |
-
-
-## フォルダ構成
-
-```
-release/<版>/    配布物（Git LFS で管理）
-packages/
-  core/          共通部分（ビューア本体・UI・注釈・プレビューとか）
-    assets.mjs   各形に同梱するpdf.jsのデータ（CMap・フォント・wasm）とライセンス情報の一覧
-    release.mjs  配布物の置き場所（release/<版>/）とzipの作成
-    src/
-  standalone/    単一HTML版
-  chromium-ext/  Chromium版ブラウザ拡張: Chrome / Edge（Manifest V3）
-  firefox-ext/   Firefox版ブラウザ拡張（Manifest V3）。画面とメッセージは chromium-ext のものを使い、マニフェストと背景処理だけ別
-  vscode-ext/    VS Code拡張（カスタムエディタ + SyncTeX）
-icon/            アイコン（SVG）
-scripts/         アイコン生成スクリプト
-```
-
-各形は `@sanshopdf/core` を使い、ファイルの読み書きやリソースの読み込みなど、環境ごとに違う部分だけをそれぞれで実装している。同梱するデータを減らしたり増やしたりするときは、`packages/core/assets.mjs` を変えるとすべての形に反映される。
 
 ## 使用している外部モジュール
 
