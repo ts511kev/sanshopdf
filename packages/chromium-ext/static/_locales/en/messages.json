@@ -10,5 +10,8 @@
   "openBlank": { "message": "Open an empty viewer" },
   "openInNewTab": { "message": "In a new tab" },
   "openInNewWindow": { "message": "In a new window" },
-  "openInThisWindow": { "message": "In this window" }
+  "openInThisWindow": { "message": "In this window" },
+  "newTabShort": { "message": "New tab" },
+  "newWindowShort": { "message": "New window" },
+  "thisWindowShort": { "message": "This window" }
 }

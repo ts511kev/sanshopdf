@@ -29,15 +29,16 @@
   .opt:has(input:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; }
   button.icon { width:28px; height:28px; border:0; border-radius:8px; background:transparent; color:var(--muted); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
   button.icon:hover { background:var(--hover); color:var(--accent); }
-  /* Open-blank actions */
-  .list { border:1px solid var(--border); border-radius:10px; background:var(--card); box-shadow:var(--shadow); overflow:hidden; }
-  .list button { display:flex; align-items:center; gap:10px; width:100%; padding:8px 12px; border:0; background:transparent; color:var(--fg); font:inherit; text-align:left; cursor:pointer; }
-  .list button + button { border-top:1px solid var(--border); }
-  .list button:hover { background:var(--hover); }
-  .list .tile { width:26px; height:26px; flex:none; border-radius:7px; display:grid; place-items:center; background:var(--hover); color:var(--muted); transition:all .15s; }
-  .list button:hover .tile { background:var(--accent-soft); color:var(--accent); }
-  .list .chev { margin-left:auto; color:var(--muted); opacity:0; transition:opacity .15s; }
-  .list button:hover .chev { opacity:1; }
+  /* Open-blank actions: three large buttons side by side */
+  .tiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+  .tiles button { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:6px; min-height:84px; padding:12px 4px 10px; border:1px solid var(--border); border-radius:12px; background:var(--card); box-shadow:var(--shadow); color:var(--fg); font:inherit; font-size:11.5px; line-height:1.3; text-align:center; cursor:pointer; transition:border-color .15s, background .15s; }
+  .tiles button:hover { border-color:color-mix(in srgb, var(--accent) 45%, var(--border)); background:var(--accent-soft); }
+  .tiles button:active { transform:translateY(1px); }
+  .tiles button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .tiles .tile { width:38px; height:38px; flex:none; border-radius:50%; display:grid; place-items:center; background:var(--hover); color:var(--fg); transition:all .15s; }
+  .tiles button:hover .tile { background:var(--accent); color:#fff; }
+  .tiles .tile svg { width:21px; height:21px; }
+  .tiles span:last-child { text-wrap:balance; word-break:keep-all; }
   #fileNote { display:flex; gap:8px; margin:0 12px 12px; padding:10px 12px; border-radius:10px; background:var(--accent-soft); font-size:12px; }
   #fileNote[hidden] { display:none; }
   #fileNote svg { flex:none; color:var(--accent); margin-top:1px; }
@@ -58,10 +59,10 @@
 </section>
 <section>
   <div class="head"><span data-msg="openBlank"></span></div>
-  <div class="list">
-    <button id="openTab" type="button"><span class="tile"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="8.5" height="13" rx="1"/><path d="M2.5 9.5H11"/><rect x="13" y="5.5" width="8.5" height="13" rx="1" stroke-width="2.4"/><path d="M13 9.5h8.5" stroke-width="2"/></svg></span><span data-msg="openInNewTab"></span><svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-    <button id="openWindow" type="button"><span class="tile"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="12" height="10" rx="1"/><rect x="9.5" y="10.5" width="12" height="10" rx="1" stroke-width="2.4" fill="var(--card)"/></svg></span><span data-msg="openInNewWindow"></span><svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-    <button id="openHere" type="button"><span class="tile"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 8.5h18"/><path d="M12 11.5v5M9.5 14l2.5 2.5 2.5-2.5"/></svg></span><span data-msg="openInThisWindow"></span><svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+  <div class="tiles">
+    <button id="openTab" type="button" data-title="openInNewTab"><span class="tile"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="8.5" height="13" rx="1"/><path d="M2.5 9.5H11"/><rect x="13" y="5.5" width="8.5" height="13" rx="1" stroke-width="2.4"/><path d="M13 9.5h8.5" stroke-width="2"/></svg></span><span data-msg="newTabShort"></span></button>
+    <button id="openWindow" type="button" data-title="openInNewWindow"><span class="tile"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 13.5h-6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="9.5" y="10.5" width="12" height="10" rx="1" stroke-width="2.4"/></svg></span><span data-msg="newWindowShort"></span></button>
+    <button id="openHere" type="button" data-title="openInThisWindow"><span class="tile"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 8.5h18"/><path d="M12 11.5v5M9.5 14l2.5 2.5 2.5-2.5"/></svg></span><span data-msg="thisWindowShort"></span></button>
   </div>
 </section>
 <div id="fileNote" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg><div><span data-msg="fileAccessOff"></span><br><button id="details" type="button" data-msg="openDetails"></button></div></div>

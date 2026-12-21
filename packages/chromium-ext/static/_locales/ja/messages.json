@@ -10,5 +10,8 @@
   "openBlank": { "message": "空のビューアを開く" },
   "openInNewTab": { "message": "新しいタブで開く" },
   "openInNewWindow": { "message": "新しいウィンドウで開く" },
-  "openInThisWindow": { "message": "このウィンドウで開く" }
+  "openInThisWindow": { "message": "このウィンドウで開く" },
+  "newTabShort": { "message": "新しいタブ" },
+  "newWindowShort": { "message": "新しいウィンドウ" },
+  "thisWindowShort": { "message": "このウィンドウ" }
 }
