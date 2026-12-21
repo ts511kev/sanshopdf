@@ -1,6 +1,8 @@
 // Contract between the core viewer and whatever hosts it.
 // The core never asks which edition it runs in; hosts describe capabilities instead.
 
+import type { PreviewMemory } from "./preview-memory";
+
 export interface Features {
   sidebar: boolean;
   open: boolean;
@@ -90,6 +92,11 @@ export interface ViewerOptions {
   session?: boolean;
   /** Reopen the remembered document when the viewer starts (default true). */
   restoreOnStart?: boolean;
+  /**
+   * Where the reference preview keeps its zoom and size per document. Defaults to
+   * localStorage, shared by pages of the same origin.
+   */
+  previewMemory?: PreviewMemory;
   /** Called when the document changes (opened, reloaded, saved). */
   onDocumentChanged?: (source: DocumentSource | null) => void;
 }

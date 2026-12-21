@@ -10,6 +10,11 @@ interface Location {
   scale?: number;
 }
 
+/** Zoom and size of the reference preview, per document fingerprint (see core preview-memory). */
+type PreviewPrefs = { scale?: number; width?: number; height?: number };
+const PREFS_KEY = "previewPrefs";
+const PREFS_KEEP = 50;
+
 class PdfDocument implements vscode.CustomDocument {
   constructor(readonly uri: vscode.Uri) {}
   dispose() {}
@@ -61,7 +66,7 @@ class Preview {
     const forward = type === "load" ? this.provider.takePendingForward(this.uri) : undefined;
     // readFile may return a Node Buffer, which reaches the webview as { type, data: [...] };
     // a plain Uint8Array copy is passed through as binary.
-    await this.post({ type, data: new Uint8Array(data), name, location });
+    await this.post({ type, data: new Uint8Array(data), name, location, previewPrefs: this.provider.previewPrefs() });
     // Opened for a jump from a .tex file: show that place once the document is in.
     if (forward) await this.post({ type: "forward", ...forward });
   }
@@ -85,6 +90,9 @@ class Preview {
         break;
       case "openView":
         await this.provider.openBeside(this.uri, m.location);
+        break;
+      case "previewPrefs":
+        await this.provider.setPreviewPrefs(this, m.key, m.prefs);
         break;
       case "position":
         await this.provider.reverse(this.uri, m.page, m.x, m.y);
@@ -130,6 +138,23 @@ class PdfEditorProvider implements vscode.CustomReadonlyEditorProvider<PdfDocume
     // Newest first only if it is in front; otherwise it goes behind the viewers already used.
     if (panel.active) this.touch(preview);
     else this.recent.unshift(preview);
+  }
+
+  previewPrefs(): Record<string, PreviewPrefs & { time: number }> {
+    return this.context.globalState.get(PREFS_KEY) ?? {};
+  }
+
+  /** Keep what one viewer's preview was given and pass it on to the other viewers. */
+  async setPreviewPrefs(from: Preview, key: string, prefs: PreviewPrefs) {
+    if (typeof key !== "string" || !key) return;
+    let all = { ...this.previewPrefs(), [key]: { ...prefs, time: Date.now() } };
+    const keys = Object.keys(all);
+    if (keys.length > PREFS_KEEP) {
+      keys.sort((a, b) => all[b].time - all[a].time);
+      all = Object.fromEntries(keys.slice(0, PREFS_KEEP).map((k) => [k, all[k]]));
+    }
+    await this.context.globalState.update(PREFS_KEY, all);
+    for (const p of this.previews) if (p !== from) void p.post({ type: "previewPrefs", key, prefs });
   }
 
   remove(p: Preview) {

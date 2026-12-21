@@ -1,4 +1,4 @@
-import { SanshoViewer, type LicenseEntry, type ViewLocation } from "@sanshopdf/core";
+import { SanshoViewer, type LicenseEntry, type PreviewPrefs, type ViewLocation } from "@sanshopdf/core";
 
 declare const __SP_LICENSES__: LicenseEntry[];
 declare function acquireVsCodeApi(): { postMessage(msg: unknown): void };
@@ -14,6 +14,10 @@ const dirs: Record<string, string> = { cMapUrl: "cmaps/", standardFontDataUrl: "
 // pdf.js reads its data files through the main thread.
 const workerSource = await (await fetch(`${config.base}pdf.worker.min.mjs`)).text();
 const workerUrl = URL.createObjectURL(new Blob([workerSource], { type: "text/javascript" }));
+
+// The preview's zoom and size live in VS Code's storage, shared by all viewers: the
+// webview's own storage is not shared between panels.
+const previewPrefs = new Map<string, PreviewPrefs>();
 
 const viewer = new SanshoViewer({
   container: app,
@@ -34,6 +38,13 @@ const viewer = new SanshoViewer({
   licenses: __SP_LICENSES__,
   extraHelpKeys: ["helpSyncTex"],
   openView: (_target, _source, location: ViewLocation) => vscode.postMessage({ type: "openView", location }),
+  previewMemory: {
+    get: (key) => previewPrefs.get(key),
+    set: (key, prefs) => {
+      previewPrefs.set(key, prefs);
+      vscode.postMessage({ type: "previewPrefs", key, prefs });
+    },
+  },
   onPositionRequest: (pos) => vscode.postMessage({ type: "position", ...pos }),
 });
 
@@ -41,7 +52,11 @@ window.addEventListener("message", async (e) => {
   const m = e.data;
   switch (m?.type) {
     case "load":
+      for (const [k, p] of Object.entries((m.previewPrefs ?? {}) as Record<string, PreviewPrefs>)) previewPrefs.set(k, p);
       await viewer.open({ data: m.data, name: m.name }, m.location);
+      break;
+    case "previewPrefs":
+      previewPrefs.set(m.key, m.prefs);
       break;
     case "busy":
       viewer.setBusy(true);

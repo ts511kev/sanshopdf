@@ -15,6 +15,7 @@ import { CommentManager } from "./comments";
 import { PdfjsL10n } from "./pdfjs-l10n";
 import { defaultOpenView, readChildRequest } from "./child-view";
 import { toBytes } from "./bytes";
+import { localPreviewMemory, type PreviewMemory } from "./preview-memory";
 import { forgetDocument, rememberDocument, rememberedLocation, rememberLocation, restoreSession, startSession } from "./session";
 import {
   defaultFeatures,
@@ -78,6 +79,7 @@ export class SanshoViewer {
   readonly root: HTMLElement;
   readonly t: T;
   readonly features: Features;
+  readonly previewMemory: PreviewMemory;
   readonly eventBus: InstanceType<typeof EventBus>;
   readonly linkService: InstanceType<typeof PDFLinkService>;
   readonly pdfViewer: InstanceType<typeof PDFViewer>;
@@ -113,6 +115,7 @@ export class SanshoViewer {
     this.opts = opts;
     this.t = createTranslator(opts.locale);
     this.features = { ...defaultFeatures, ...opts.features };
+    this.previewMemory = opts.previewMemory ?? localPreviewMemory();
     this.files = opts.files ?? browserFiles;
 
     const res = opts.resources;

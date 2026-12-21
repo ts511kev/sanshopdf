@@ -4,6 +4,7 @@ import { h, iconButton, clamp } from "./dom";
 import { getPageSizes, type PageSize } from "./page-sizes";
 import type { SanshoViewer } from "./viewer";
 import type { ViewLocation } from "./types";
+import type { PreviewPrefs } from "./preview-memory";
 
 const CSS_UNITS = 96 / 72;
 const HOVER_DELAY = 250;
@@ -181,12 +182,15 @@ class PreviewWindow {
   private closed = false;
   private onClose: () => void;
   private target: Target;
+  /** Document key for the remembered zoom and size ("" when the PDF has no fingerprint). */
+  private key: string;
 
   constructor(viewer: SanshoViewer, doc: PDFDocumentProxy, target: Target, anchor: DOMRect, onClose: () => void) {
     this.viewer = viewer;
     this.doc = doc;
     this.target = target;
     this.onClose = onClose;
+    this.key = doc.fingerprints[0] ?? "";
     const t = viewer.t;
     const f = viewer.features;
 
@@ -209,7 +213,7 @@ class PreviewWindow {
       noDrag(iconButton("zoomOut", t("zoomOut"), () => this.setScale(this.scale / ZOOM_STEP))),
       this.zoomLabel,
       noDrag(iconButton("zoomIn", t("zoomIn"), () => this.setScale(this.scale * ZOOM_STEP))),
-      noDrag(iconButton("zoomReset", t("zoomReset"), () => this.setScale(this.defaultScale))),
+      noDrag(iconButton("zoomReset", t("zoomReset"), () => this.resetScale())),
       this.info,
       noDrag(iconButton("jump", t("jump"), () => this.jump())),
       f.previewNewTab ? noDrag(iconButton("newTab", t("newTab"), () => this.openElsewhere("tab"), "sp-btn-open")) : null,
@@ -240,10 +244,16 @@ class PreviewWindow {
     );
     this.scroll.addEventListener("scroll", () => this.onScroll());
 
-    // Placement: below the link, inside the main area.
+    // Placement: below the link, inside the main area. The size is the one last given
+    // to a preview of this document, if any.
     const main = viewer.main.getBoundingClientRect();
-    const w = clamp(Math.round(main.width * 0.55), 320, 720);
-    const hgt = clamp(Math.round(main.height * 0.42), 200, 520);
+    const prefs = this.prefs();
+    const w = prefs.width
+      ? clamp(prefs.width, 300, Math.max(300, main.width - 16))
+      : clamp(Math.round(main.width * 0.55), 320, 720);
+    const hgt = prefs.height
+      ? clamp(prefs.height, 160, Math.max(160, main.height - 16))
+      : clamp(Math.round(main.height * 0.42), 200, 520);
     let x = anchor.left - main.left;
     let y = anchor.bottom - main.top + 6;
     if (y + hgt > main.height - 8) y = anchor.top - main.top - hgt - 6;
@@ -261,7 +271,7 @@ class PreviewWindow {
     const tp = this.sizes[this.target.pageIndex];
     const avail = this.scroll.clientWidth - 16;
     this.defaultScale = clamp(avail / (tp.width * CSS_UNITS), 0.1, 4);
-    this.scale = this.defaultScale;
+    this.scale = this.prefs().scale ?? this.defaultScale;
     this.pageEls = this.sizes.map((_, i) => h("div", { class: "sp-pv-page", "data-index": i }));
     this.pagesEl.replaceChildren(...this.pageEls);
     this.layout();
@@ -389,8 +399,24 @@ class PreviewWindow {
     el.prepend(canvas);
   }
 
-  private setScale(s: number) {
+  private prefs(): PreviewPrefs {
+    return (this.key && this.viewer.previewMemory.get(this.key)) || {};
+  }
+
+  private remember(change: PreviewPrefs) {
+    if (!this.key) return;
+    this.viewer.previewMemory.set(this.key, { ...this.prefs(), ...change });
+  }
+
+  /** Back to fitting the page width; later previews of this document do the same. */
+  private resetScale() {
+    this.setScale(this.defaultScale, false);
+    this.remember({ scale: undefined });
+  }
+
+  private setScale(s: number, remember = true) {
     s = clamp(s, 0.1, 8);
+    if (remember) this.remember({ scale: s });
     if (Math.abs(s - this.scale) < 1e-6) return;
     const ratio = s / this.scale;
     const cy = this.scroll.scrollTop + this.scroll.clientHeight / 2;
@@ -530,7 +556,7 @@ class PreviewWindow {
     this.onClose();
   }
 
-  private drag(e: MouseEvent, onMove: (dx: number, dy: number) => void) {
+  private drag(e: MouseEvent, onMove: (dx: number, dy: number) => void, onEnd?: () => void) {
     if (e.button !== 0) return;
     e.preventDefault();
     const sx = e.clientX;
@@ -549,7 +575,10 @@ class PreviewWindow {
     const up = () => {
       window.removeEventListener("mousemove", move);
       window.removeEventListener("mouseup", up);
-      if (moved) this.renderVisible();
+      if (moved) {
+        this.renderVisible();
+        onEnd?.();
+      }
     };
     window.addEventListener("mousemove", move);
     window.addEventListener("mouseup", up);
@@ -584,6 +613,6 @@ class PreviewWindow {
         t = r.t + (r.h - hh);
       }
       Object.assign(this.el.style, { left: `${l}px`, top: `${t}px`, width: `${w}px`, height: `${hh}px` });
-    });
+    }, () => this.remember({ width: this.el.offsetWidth, height: this.el.offsetHeight }));
   }
 }
