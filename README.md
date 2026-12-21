@@ -132,7 +132,7 @@ npm run build
 | [Adobe CMaps](https://github.com/adobe-type-tools/cmap-resources)（PDF.js 同梱） | BSD-3-Clause |
 | [Foxit 標準フォント](https://pdfium.googlesource.com/pdfium/)（PDF.js 同梱） | BSD-3-Clause |
 | [OpenJPEG](https://github.com/uclouvain/openjpeg)（PDF.js 同梱） | BSD-2-Clause |
-| [PDFium の JBIG2 デコーダ](https://pdfium.googlesource.com/pdfium/)（PDF.js 同梱） | BSD-3-Clause |
+| [PDFium の JBIG2 デコーダ](https://pdfium.googlesource.com/pdfium/)（PDF.js 同梱） | BSD-3-Clause, Apache-2.0 |
 | [qcms](https://github.com/FirefoxGraphics/qcms)（PDF.js 同梱） | MIT |
 | CGATS001Compat ICC プロファイル（PDF.js 同梱） | CC0-1.0 |
 | [esbuild](https://esbuild.github.io/)（開発時のみ） | MIT |

@@ -68,7 +68,7 @@ export function licenses() {
     { name: "Adobe CMaps (PDF.js)", license: "BSD-3-Clause", url: "https://github.com/adobe-type-tools/cmap-resources", text: read(join(PDFJS, "cmaps", "LICENSE")) },
     { name: "Foxit standard fonts (PDF.js)", license: "BSD-3-Clause", url: "https://pdfium.googlesource.com/pdfium/", text: read(join(PDFJS, "standard_fonts", "LICENSE_FOXIT")) },
     { name: "OpenJPEG (PDF.js)", license: "BSD-2-Clause", url: "https://github.com/uclouvain/openjpeg", text: wasm("LICENSE_OPENJPEG") + "\n\n" + wasm("LICENSE_PDFJS_OPENJPEG") },
-    { name: "JBIG2 decoder from PDFium (PDF.js)", license: "BSD-3-Clause", url: "https://pdfium.googlesource.com/pdfium/", text: wasm("LICENSE_JBIG2") + "\n\n" + wasm("LICENSE_PDFJS_JBIG2") },
+    { name: "JBIG2 decoder from PDFium (PDF.js)", license: "BSD-3-Clause, Apache-2.0", url: "https://pdfium.googlesource.com/pdfium/", text: wasm("LICENSE_JBIG2") + "\n\n" + wasm("LICENSE_PDFJS_JBIG2") },
     { name: "qcms (PDF.js)", license: "MIT", url: "https://github.com/FirefoxGraphics/qcms", text: wasm("LICENSE_QCMS") + "\n\n" + wasm("LICENSE_PDFJS_QCMS") },
     { name: "CGATS001Compat ICC profile (PDF.js)", license: "CC0-1.0", text: read(join(PDFJS, "iccs", "LICENSE")) },
   ];
