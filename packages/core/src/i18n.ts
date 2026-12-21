@@ -62,6 +62,8 @@ const ja = {
   commentEdit: "編集",
   commentDelete: "削除",
   goToSource: "TeXファイルの該当箇所へ移動",
+  copy: "コピー",
+  findSelection: "選択した文字を検索",
   helpBody: `
 <h3>ファイル</h3>
 <ul>
@@ -157,6 +159,8 @@ const en: Dict = {
   commentEdit: "Edit",
   commentDelete: "Delete",
   goToSource: "Go to location in TeX file",
+  copy: "Copy",
+  findSelection: "Find selected text",
   helpBody: `
 <h3>File</h3>
 <ul>

@@ -36,7 +36,7 @@ class Preview {
       this.watcher.onDidCreate(() => this.scheduleReload()),
       panel.webview.onDidReceiveMessage((m) => this.onMessage(m)),
       panel.onDidChangeViewState((e) => {
-        if (e.webviewPanel.active) provider.lastActive = this;
+        if (e.webviewPanel.active) provider.touch(this);
       }),
       panel.onDidDispose(() => this.dispose()),
     );
@@ -58,9 +58,12 @@ class Preview {
       data = await this.read();
     }
     const name = this.uri.path.split("/").pop() || "document.pdf";
+    const forward = type === "load" ? this.provider.takePendingForward(this.uri) : undefined;
     // readFile may return a Node Buffer, which reaches the webview as { type, data: [...] };
     // a plain Uint8Array copy is passed through as binary.
     await this.post({ type, data: new Uint8Array(data), name, location });
+    // Opened for a jump from a .tex file: show that place once the document is in.
+    if (forward) await this.post({ type: "forward", ...forward });
   }
 
   private scheduleReload() {
@@ -104,9 +107,9 @@ function looksComplete(data: Uint8Array) {
 }
 
 class PdfEditorProvider implements vscode.CustomReadonlyEditorProvider<PdfDocument> {
-  lastActive: Preview | undefined;
   private previews = new Set<Preview>();
   private pendingLocations = new Map<string, Location>();
+  private pendingForwards = new Map<string, { page: number; x: number; y: number }>();
   private syncCache = new Map<string, { mtime: number; data: SyncData }>();
 
   constructor(private readonly context: vscode.ExtensionContext) {}
@@ -124,12 +127,26 @@ class PdfEditorProvider implements vscode.CustomReadonlyEditorProvider<PdfDocume
     this.pendingLocations.delete(key);
     const preview = new Preview(this, document.uri, panel, location);
     this.previews.add(preview);
-    if (panel.active || !this.lastActive) this.lastActive = preview;
+    // Newest first only if it is in front; otherwise it goes behind the viewers already used.
+    if (panel.active) this.touch(preview);
+    else this.recent.unshift(preview);
   }
 
   remove(p: Preview) {
     this.previews.delete(p);
-    if (this.lastActive === p) this.lastActive = [...this.previews].pop();
+    this.recent = this.recent.filter((x) => x !== p);
+  }
+
+  /** Viewers in the order they were last active; the last one is the most recent. */
+  private recent: Preview[] = [];
+
+  touch(p: Preview) {
+    this.recent = this.recent.filter((x) => x !== p);
+    this.recent.push(p);
+  }
+
+  get lastActive(): Preview | undefined {
+    return this.recent[this.recent.length - 1];
   }
 
   private html(webview: vscode.Webview, media: vscode.Uri) {
@@ -170,6 +187,12 @@ class PdfEditorProvider implements vscode.CustomReadonlyEditorProvider<PdfDocume
       viewColumn: vscode.ViewColumn.Beside,
       preview: false,
     });
+  }
+
+  takePendingForward(uri: vscode.Uri) {
+    const hit = this.pendingForwards.get(uri.toString());
+    this.pendingForwards.delete(uri.toString());
+    return hit;
   }
 
   invalidateSyncTex(pdf: vscode.Uri) {
@@ -218,17 +241,20 @@ class PdfEditorProvider implements vscode.CustomReadonlyEditorProvider<PdfDocume
     editor.revealRange(new vscode.Range(pos, pos), vscode.TextEditorRevealType.InCenterIfOutsideViewport);
   }
 
+  /**
+   * .tex -> PDF. Uses the most recently active SanshoPDF viewer; only when none is open,
+   * opens the document's PDF beside the editor.
+   */
   async forward(editor: vscode.TextEditor) {
     const preview = this.lastActive;
-    if (!preview) {
+    const pdf = preview?.uri ?? (await pdfForTex(editor.document));
+    if (!pdf) {
       void vscode.window.showInformationMessage(vscode.l10n.t("Open the PDF with SanshoPDF first."));
       return;
     }
-    const data = await this.syncTex(preview.uri);
+    const data = await this.syncTex(pdf);
     if (!data) {
-      void vscode.window.showWarningMessage(
-        vscode.l10n.t("No SyncTeX file was found for {0}.", preview.uri.path.split("/").pop()!),
-      );
+      void vscode.window.showWarningMessage(vscode.l10n.t("No SyncTeX file was found for {0}.", pdf.path.split("/").pop()!));
       return;
     }
     const hit = forwardSearch(data, editor.document.uri.fsPath, editor.selection.active.line + 1);
@@ -236,8 +262,34 @@ class PdfEditorProvider implements vscode.CustomReadonlyEditorProvider<PdfDocume
       void vscode.window.showInformationMessage(vscode.l10n.t("This line was not found in the PDF."));
       return;
     }
-    preview.panel.reveal(undefined, true);
-    await preview.post({ type: "forward", ...hit });
+    if (preview) {
+      // Reveal the viewer where it is. Without a column VS Code shows the document in the
+      // active group (the .tex editor's), which opens a second viewer there.
+      preview.panel.reveal(preview.panel.viewColumn, true);
+      await preview.post({ type: "forward", ...hit });
+      return;
+    }
+    this.pendingForwards.set(pdf.toString(), hit);
+    await vscode.commands.executeCommand("vscode.openWith", pdf, VIEW_TYPE, {
+      viewColumn: vscode.ViewColumn.Beside,
+      preserveFocus: true,
+      preview: false,
+    });
+  }
+}
+
+/** The PDF a .tex file builds: its "% !TEX root" file's, or the one with the same name. */
+async function pdfForTex(doc: vscode.TextDocument): Promise<vscode.Uri | null> {
+  let tex = doc.uri;
+  const head = doc.getText(new vscode.Range(0, 0, Math.min(doc.lineCount, 20), 0));
+  const root = /^\s*%\s*!\s*TeX\s+root\s*=\s*(.+?)\s*$/im.exec(head);
+  if (root) tex = vscode.Uri.joinPath(tex, "..", root[1]);
+  const pdf = tex.with({ path: tex.path.replace(/\.tex$/i, "") + ".pdf" });
+  try {
+    await vscode.workspace.fs.stat(pdf);
+    return pdf;
+  } catch {
+    return null;
   }
 }
 

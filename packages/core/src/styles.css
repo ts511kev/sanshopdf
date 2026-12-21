@@ -505,8 +505,27 @@
   border-radius: 5px;
   cursor: pointer;
 }
-.sp-menu button:hover {
+.sp-menu button {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+.sp-menu button:hover:not(:disabled) {
   background: var(--sp-hover);
+}
+.sp-menu button:disabled {
+  color: var(--sp-muted);
+  opacity: 0.6;
+  cursor: default;
+}
+.sp-menu-key {
+  color: var(--sp-muted);
+  font-size: 12px;
+}
+.sp-menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--sp-border);
 }
 
 /* Link preview window */

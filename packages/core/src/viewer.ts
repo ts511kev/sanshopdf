@@ -29,6 +29,25 @@ const { AnnotationEditorType, AnnotationEditorParamsType } = pdfjsLib;
 
 type Tool = "select" | "text" | "marker" | "pen";
 
+type MenuItem = "-" | { label: string; key?: string; disabled?: boolean; run: () => void };
+
+/** Copy text; the async clipboard may be unavailable in embedded views (VS Code webviews). */
+function copyText(text: string) {
+  const put = (e: ClipboardEvent) => {
+    e.clipboardData?.setData("text/plain", text);
+    e.preventDefault();
+  };
+  document.addEventListener("copy", put, { once: true });
+  let done = false;
+  try {
+    done = document.execCommand("copy");
+  } catch {
+    /* fall back to the clipboard API */
+  }
+  document.removeEventListener("copy", put);
+  if (!done) void navigator.clipboard?.writeText(text).catch(() => {});
+}
+
 const TOOL_MODE: Record<Tool, number> = {
   select: AnnotationEditorType.NONE,
   text: AnnotationEditorType.FREETEXT,
@@ -911,11 +930,11 @@ export class SanshoViewer {
         e.stopPropagation();
         cb(pos);
       }, true);
+      // Hosts without a browser context menu (VS Code) get a full menu of their own.
       this.container.addEventListener("contextmenu", (e) => {
         const pos = this.positionAt(e);
-        if (!pos) return;
         e.preventDefault();
-        this.showMenu(e.clientX, e.clientY, [[this.t("goToSource"), () => cb(pos)]]);
+        this.showMenu(e.clientX, e.clientY, this.contextItems(pos ? () => cb(pos) : null));
       });
     }
 
@@ -948,23 +967,63 @@ export class SanshoViewer {
     return { page, x: x - vb[0], y: vb[3] - y };
   }
 
-  private showMenu(x: number, y: number, items: [string, () => void][]) {
+  /** The viewer's own context menu: copy and find the selection, zoom, go to the source. */
+  private contextItems(goToSource: (() => void) | null): MenuItem[] {
+    const t = this.t;
+    const text = window.getSelection()?.toString() ?? "";
+    const has = !!this.pdfDocument;
+    const items: MenuItem[] = [
+      { label: t("copy"), key: "Ctrl+C", disabled: !text, run: () => copyText(text) },
+      {
+        label: t("findSelection"),
+        disabled: !text.trim(),
+        run: () => {
+          this.toggleFind(true);
+          this.findInput.value = text.trim().replace(/\s+/g, " ");
+          this.find(false, "");
+        },
+      },
+      { label: t("find"), key: "Ctrl+F", disabled: !has, run: () => this.toggleFind(true) },
+      "-",
+      { label: t("zoomIn"), key: "Ctrl++", disabled: !has, run: () => this.zoom(1) },
+      { label: t("zoomOut"), key: "Ctrl+-", disabled: !has, run: () => this.zoom(-1) },
+      { label: t("zoomReset"), key: "Ctrl+0", disabled: !has, run: () => this.resetZoom() },
+    ];
+    if (this.features.dark) items.push("-", { label: t("dark"), run: () => this.toggleDark() });
+    if (goToSource) items.push("-", { label: t("goToSource"), key: "Ctrl+Click", run: goToSource });
+    return items;
+  }
+
+  private showMenu(x: number, y: number, items: MenuItem[]) {
     const menu = h("div", { class: "sp-menu", role: "menu" });
-    for (const [label, fn] of items) {
-      menu.append(
-        h("button", {
+    // Clicking the menu must not drop the text selection it acts on.
+    menu.addEventListener("mousedown", (e) => e.preventDefault());
+    for (const item of items) {
+      if (item === "-") {
+        menu.append(h("div", { class: "sp-menu-sep", role: "separator" }));
+        continue;
+      }
+      const b = h(
+        "button",
+        {
           type: "button",
           role: "menuitem",
           onclick: () => {
             close();
-            fn();
+            item.run();
           },
-        }, label),
-      );
+        },
+        h("span", {}, item.label),
+        item.key ? h("span", { class: "sp-menu-key" }, item.key) : null,
+      ) as HTMLButtonElement;
+      b.disabled = !!item.disabled;
+      menu.append(b);
     }
-    menu.style.left = `${x}px`;
-    menu.style.top = `${y}px`;
     this.root.append(menu);
+    // Keep the menu inside the window.
+    const r = menu.getBoundingClientRect();
+    menu.style.left = `${Math.max(4, Math.min(x, window.innerWidth - r.width - 4))}px`;
+    menu.style.top = `${Math.max(4, Math.min(y, window.innerHeight - r.height - 4))}px`;
     const close = () => {
       menu.remove();
       window.removeEventListener("mousedown", outside, true);
