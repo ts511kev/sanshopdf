@@ -5,7 +5,7 @@
 <h1 align="center">SanshoPDF</h1>
 
 <p align="center">
-  参照先を小窓でのぞきながら読む PDF ビューア
+  参照先をプレビューしながら読める PDF ビューア
 </p>
 
 <p align="center">
