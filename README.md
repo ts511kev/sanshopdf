@@ -135,6 +135,3 @@ scripts/         アイコン生成スクリプト
 
 [MIT License](LICENSE)
 
-## バージョン
-
-0.1.0
