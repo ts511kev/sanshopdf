@@ -1,4 +1,35 @@
-# SanshoPDF
+<p align="center">
+  <img src="icon/icon.svg" width="112" alt="">
+</p>
+
+<h1 align="center">SanshoPDF</h1>
+
+<p align="center">
+  参照先を小窓でのぞきながら読む PDF ビューア
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2b7a4b" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/Chrome%20%2F%20Edge-128%2B-4285F4?logo=googlechrome&logoColor=white" alt="Chrome / Edge 128+">
+  <img src="https://img.shields.io/badge/Firefox-145%2B-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox 145+">
+  <img src="https://img.shields.io/badge/VS%20Code-1.95%2B-007ACC" alt="VS Code 1.95+">
+  <img src="https://img.shields.io/badge/LaTeX-SyncTeX-008080?logo=latex&logoColor=white" alt="LaTeX SyncTeX">
+</p>
+
+<p align="center">
+  <a href="https://github.com/ts511kev/sanshopdf/releases/latest"><b>ダウンロード</b></a>
+  ·
+  <a href="#インストール">インストール</a>
+  ·
+  <a href="#機能">機能</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/preview-dark.jpg">
+    <img src="docs/images/preview-light.jpg" width="860" alt="式への参照にマウスを乗せると、式と図が小窓に表示される">
+  </picture>
+</p>
 
 参照リンクをプレビューしながら読むためのPDFビューア。文書内のリンクにマウスオーバーすると、参照先（図・式・文献など）を小窓でプレビューする。
 本当に自分の都合に合わせたツールであり、生成AIを活用して作っている。
@@ -12,7 +43,7 @@
 | Firefox版ブラウザ拡張 | ブラウザで開いたPDFをSanshoPDFで表示 | `SanshoPDF-firefox-<版>.zip` |
 | VSCode拡張 | VSCodeでのPDF表示に対応。LaTeXのSyncTeXに対応 | `SanshoPDF-vscode-<版>.vsix` |
 
-配布物は `release/<版>/`（例: `release/0.1.0/`）に置いてある。
+配布物は [Releases](https://github.com/ts511kev/sanshopdf/releases) からダウンロードできる。リポジトリの `release/<版>/`（例: `release/0.1.0/`）にも置いてある。
 
 ## 機能
 
@@ -127,9 +158,17 @@ scripts/         アイコン生成スクリプト
 
 | モジュール | ライセンス |
 | --- | --- |
-| [PDF.js](https://mozilla.github.io/pdf.js/)（pdfjs-dist）と同梱データ（CMap、Foxit標準フォント、OpenJPEG、JBIG2、qcms など） | Apache-2.0 ほか（BSD / MIT / CC0） |
-
-開発時: esbuild（MIT）、TypeScript（Apache-2.0）、@vscode/vsce（MIT）。
+| [PDF.js](https://mozilla.github.io/pdf.js/)（pdfjs-dist） | Apache-2.0 |
+| [Adobe CMaps](https://github.com/adobe-type-tools/cmap-resources)（PDF.js 同梱） | BSD-3-Clause |
+| [Foxit 標準フォント](https://pdfium.googlesource.com/pdfium/)（PDF.js 同梱） | BSD-3-Clause |
+| [OpenJPEG](https://github.com/uclouvain/openjpeg)（PDF.js 同梱） | BSD-2-Clause |
+| [PDFium の JBIG2 デコーダ](https://pdfium.googlesource.com/pdfium/)（PDF.js 同梱） | BSD-3-Clause |
+| [qcms](https://github.com/FirefoxGraphics/qcms)（PDF.js 同梱） | MIT |
+| CGATS001Compat ICC プロファイル（PDF.js 同梱） | CC0-1.0 |
+| [esbuild](https://esbuild.github.io/)（開発時のみ） | MIT |
+| [TypeScript](https://www.typescriptlang.org/)（開発時のみ） | Apache-2.0 |
+| [@vscode/vsce](https://github.com/microsoft/vscode-vsce)（開発時のみ） | MIT |
+| [@types/vscode](https://github.com/DefinitelyTyped/DefinitelyTyped)（開発時のみ） | MIT |
 
 ## ライセンス
 
