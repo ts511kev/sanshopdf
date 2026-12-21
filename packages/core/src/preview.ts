@@ -475,13 +475,11 @@ class PreviewWindow {
     }
     if (this.closed) return;
     const tag = destTag(name);
-    // The label from the .tex file says more than the tag, so it takes the tag's place.
+    // The name used in the .tex file (citation key or \label), shown next to the tag.
     const texLabel = destLabel(name, this.viewer.destLabels);
     const parts: HTMLElement[] = [];
-    if (tag || texLabel) {
-      const kind = tagKind(tag ?? "");
-      parts.push(h("span", { class: "sp-pv-tag", "data-part": "tag", "data-kind": kind }, texLabel ?? tag!));
-    }
+    if (tag) parts.push(h("span", { class: "sp-pv-tag", "data-part": "tag", "data-kind": tagKind(tag) }, tag));
+    if (texLabel) parts.push(h("span", { class: "sp-pv-label", "data-part": "label" }, texLabel));
     parts.push(h("span", { class: "sp-pv-where", "data-part": "page" }, t("targetPage").replace("{page}", label)));
     if (pct != null) parts.push(h("span", { class: "sp-pv-where", "data-part": "pos" }, t("targetPos").replace("{pct}", String(pct))));
     const full = [
@@ -495,7 +493,7 @@ class PreviewWindow {
     this.fitInfo();
   }
 
-  /** Hide parts of the target info that do not fit: position first, then tag, then page. */
+  /** Hide parts of the target info that do not fit: position, then label, then tag, then page. */
   private fitInfo() {
     const parts = [...this.info.querySelectorAll<HTMLElement>("[data-part]")];
     for (const p of parts) p.hidden = false;
@@ -506,7 +504,7 @@ class PreviewWindow {
       const shown = parts.filter((p) => !p.hidden);
       return shown.reduce((w, p) => w + p.offsetWidth, 0) + gap * Math.max(0, shown.length - 1);
     };
-    for (const key of ["pos", "tag", "page"]) {
+    for (const key of ["pos", "label", "tag", "page"]) {
       if (needed() <= room) break;
       const p = parts.find((x) => x.dataset.part === key);
       if (p) p.hidden = true;
