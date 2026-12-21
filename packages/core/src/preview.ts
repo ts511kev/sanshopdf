@@ -18,6 +18,17 @@ interface Target {
   pageIndex: number;
   left: number | null;
   top: number | null;
+  /** Named destination, e.g. "cite.knuth" or "equation.2.1", if the link used one. */
+  name?: string;
+}
+
+/**
+ * The kind of a named destination, from the name LaTeX (hyperref) gives it:
+ * "cite.knuth" -> "cite", "equation.2.1" -> "equation", "section*.3" -> "section*".
+ */
+export function destTag(name: string | undefined): string | null {
+  const m = name ? /^([A-Za-z][A-Za-z*]*)\./.exec(name) : null;
+  return m ? m[1] : null;
 }
 
 export class PreviewManager {
@@ -71,6 +82,7 @@ export class PreviewManager {
     if (dest == null) return;
     const target = await resolveDest(doc, dest);
     if (!target || this.hoverLink !== a) return;
+    if (typeof dest === "string") target.name = dest;
     for (const w of this.windows) if (!w.pinned) w.close();
     const w = new PreviewWindow(this.viewer, doc, target, a.getBoundingClientRect(), () => this.windows.delete(w));
     w.onLeave = () => {
@@ -143,6 +155,7 @@ class PreviewWindow {
   private scroll: HTMLDivElement;
   private pagesEl: HTMLDivElement;
   private pageLabel: HTMLSpanElement;
+  private info: HTMLSpanElement;
   private zoomLabel: HTMLSpanElement;
   private pageEls: HTMLDivElement[] = [];
   private sizes: PageSize[] = [];
@@ -166,6 +179,9 @@ class PreviewWindow {
 
     this.pageLabel = h("span", { class: "sp-label sp-pv-pagelabel", title: t("pageNumber") });
     this.zoomLabel = h("span", { class: "sp-label sp-pv-zoomlabel", title: t("zoomLevel") });
+    // Where the link points (tag, page, position). Takes the free space of the header
+    // and drops its parts when they do not fit (see fitInfo).
+    this.info = h("span", { class: "sp-pv-info" });
     const noDrag = (b: HTMLElement) => {
       b.addEventListener("mousedown", (e) => e.stopPropagation());
       return b;
@@ -181,7 +197,7 @@ class PreviewWindow {
       this.zoomLabel,
       noDrag(iconButton("zoomIn", t("zoomIn"), () => this.setScale(this.scale * ZOOM_STEP))),
       noDrag(iconButton("zoomReset", t("zoomReset"), () => this.setScale(this.defaultScale))),
-      h("span", { class: "sp-spacer" }),
+      this.info,
       noDrag(iconButton("jump", t("jump"), () => this.jump())),
       f.previewNewTab ? noDrag(iconButton("newTab", t("newTab"), () => this.openElsewhere("tab"), "sp-btn-open")) : null,
       f.previewNewWindow ? noDrag(iconButton("newWindow", t("newWindow"), () => this.openElsewhere("window"), "sp-btn-open")) : null,
@@ -237,6 +253,8 @@ class PreviewWindow {
     this.pagesEl.replaceChildren(...this.pageEls);
     this.layout();
     this.scrollToTarget();
+    void this.showInfo();
+    new ResizeObserver(() => this.fitInfo()).observe(this.info.parentElement!);
     const from = Math.max(0, this.target.pageIndex - INITIAL_RANGE);
     const to = Math.min(this.sizes.length - 1, this.target.pageIndex + INITIAL_RANGE);
     for (let i = from; i <= to; i++) void this.renderPage(i);
@@ -383,6 +401,58 @@ class PreviewWindow {
       if (el.offsetTop + el.offsetHeight > probe) return i;
     }
     return Math.max(0, this.pageEls.length - 1);
+  }
+
+  /** Fill in the target's tag, page and position. */
+  private async showInfo() {
+    const t = this.viewer.t;
+    const { pageIndex, top, name } = this.target;
+    let label = String(pageIndex + 1);
+    try {
+      const labels = await this.doc.getPageLabels();
+      if (labels?.[pageIndex]) label = labels[pageIndex];
+    } catch {
+      /* no page labels */
+    }
+    let pct: number | null = null;
+    if (top != null) {
+      const page = await this.doc.getPage(pageIndex + 1);
+      const vp = page.getViewport({ scale: 1 });
+      const [, y] = vp.convertToViewportPoint(this.target.left ?? 0, top);
+      pct = clamp(Math.round((y / vp.height) * 100), 0, 100);
+    }
+    if (this.closed) return;
+    const tag = destTag(name);
+    const parts: HTMLElement[] = [];
+    if (tag) parts.push(h("span", { class: "sp-pv-tag", "data-part": "tag", title: name ?? "" }, tag));
+    parts.push(h("span", { class: "sp-pv-where", "data-part": "page" }, t("targetPage").replace("{page}", label)));
+    if (pct != null) parts.push(h("span", { class: "sp-pv-where", "data-part": "pos" }, t("targetPos").replace("{pct}", String(pct))));
+    const full = [
+      tag ? `${t("targetTag")}: ${name}` : "",
+      t("targetPageFull").replace("{page}", label),
+      pct != null ? t("targetPosFull").replace("{pct}", String(pct)) : "",
+    ].filter(Boolean);
+    this.info.title = full.join("\n");
+    this.info.replaceChildren(...parts);
+    this.fitInfo();
+  }
+
+  /** Hide parts of the target info that do not fit: position first, then tag, then page. */
+  private fitInfo() {
+    const parts = [...this.info.querySelectorAll<HTMLElement>("[data-part]")];
+    for (const p of parts) p.hidden = false;
+    const style = getComputedStyle(this.info);
+    const room = this.info.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const gap = parseFloat(style.columnGap) || 0;
+    const needed = () => {
+      const shown = parts.filter((p) => !p.hidden);
+      return shown.reduce((w, p) => w + p.offsetWidth, 0) + gap * Math.max(0, shown.length - 1);
+    };
+    for (const key of ["pos", "tag", "page"]) {
+      if (needed() <= room) break;
+      const p = parts.find((x) => x.dataset.part === key);
+      if (p) p.hidden = true;
+    }
   }
 
   private updateLabels() {

@@ -537,6 +537,38 @@
 .sp-pv-head .sp-btn {
   width: 26px;
   height: 26px;
+  flex: none;
+}
+.sp-pv-head > .sp-label,
+.sp-pv-head > .sp-sep {
+  flex: none;
+}
+/* Target info: fills the free space; its parts are hidden when they do not fit */
+.sp-pv-info {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 6px;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: var(--sp-muted);
+}
+.sp-pv-info [hidden] {
+  display: none;
+}
+.sp-pv-tag {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: rgba(255, 140, 26, 0.2);
+  color: #ffb066;
+  font-weight: 600;
+}
+.sp-pv-where {
+  color: var(--sp-text);
 }
 .sp-pv-head .sp-btn svg {
   width: 17px;
