@@ -133,9 +133,7 @@ scripts/         アイコン生成スクリプト
 
 ## ライセンス
 
-SanshoPDF のコードは [MIT License](LICENSE) である（Copyright (c) 2026 ts511kev）。
-
-同梱している PDF.js などの外部モジュールは、それぞれ元のライセンスに従う（上の「使用している外部モジュール」を参照）。
+[MIT License](LICENSE)
 
 ## バージョン
 
