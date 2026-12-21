@@ -3,7 +3,7 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 import { h, iconButton, clamp } from "./dom";
 import { getPageSizes, type PageSize } from "./page-sizes";
 import type { SanshoViewer } from "./viewer";
-import type { ViewLocation } from "./types";
+import type { DestLabel, ViewLocation } from "./types";
 import type { PreviewPrefs } from "./preview-memory";
 
 const CSS_UNITS = 96 / 72;
@@ -50,12 +50,41 @@ export function destTag(name: string | undefined): string | null {
  * keeps in the name ("cite.knuth", biblatex "cite.0@knuth"), or the \label the host found
  * for it (see SanshoViewer.setDestLabels).
  */
-export function destLabel(name: string | undefined, labels: ReadonlyMap<string, string>): string | null {
+export function destLabel(name: string | undefined, labels: ReadonlyMap<string, DestLabel>): string | null {
   if (!name) return null;
   const known = labels.get(name);
-  if (known) return known;
+  if (known) return known.label;
   const m = /^cite\.(?:\d+@)?(.+)$/.exec(name);
   return m ? m[1] : null;
+}
+
+/** Words that come before a float or theorem number in its caption or heading. */
+const NUMBER_WORDS: Record<string, string> = {
+  float: "Figure|Fig\\.|Table|Tab\\.|Algorithm|Listing|Scheme|Chart|図|表|アルゴリズム|リスト",
+  theorem:
+    "Theorem|Lemma|Corollary|Proposition|Definition|Remark|Example|Conjecture|Claim|Assumption|Thm\\.|Lem\\.|Prop\\.|Cor\\.|Def\\.|定理|補題|系|命題|定義|注意|例|予想|仮定",
+};
+
+/**
+ * The number hyperref put in a destination name ("section.3" -> "3", "equation.2.1" ->
+ * "2.1"). hyperref numbers its anchors with its own counters, which match the printed
+ * numbers of sections but not always those of equations, floats and theorems; for
+ * those the number is used only if the target page prints it (see numberOnPage).
+ */
+export function nameNumber(name: string | undefined, tag: string | null): string | null {
+  if (!name || !tag || tag.endsWith("*")) return null;
+  const rest = name.slice(tag.length + 1);
+  // "figure.caption.3" counts captions, not figures.
+  if (!/^[0-9A-Za-z]{1,6}(\.[0-9A-Za-z]{1,6}){0,4}$/.test(rest) || !/\d|^[A-Z]/.test(rest)) return null;
+  return rest;
+}
+
+/** Whether `text` (a page's text without spaces) prints `num` as a number of this kind. */
+export function numberOnPage(text: string, kind: string, num: string): boolean {
+  const n = num.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (kind === "equation") return new RegExp(`\\(${n}\\)`).test(text);
+  const words = NUMBER_WORDS[kind];
+  return !!words && new RegExp(`(?:${words})~?${n}(?![0-9]|\\.[0-9])`).test(text);
 }
 
 export class PreviewManager {
@@ -475,14 +504,18 @@ class PreviewWindow {
     }
     if (this.closed) return;
     const tag = destTag(name);
-    // The name used in the .tex file (citation key or \label), shown next to the tag.
+    // The name used in the .tex file (citation key or \label), shown after the number.
     const texLabel = destLabel(name, this.viewer.destLabels);
+    const num = await this.targetNumber(tag);
+    if (this.closed) return;
     const parts: HTMLElement[] = [];
     if (tag) parts.push(h("span", { class: "sp-pv-tag", "data-part": "tag", "data-kind": tagKind(tag) }, tag));
-    if (texLabel) parts.push(h("span", { class: "sp-pv-label", "data-part": "label" }, texLabel));
+    if (num) parts.push(h("span", { class: "sp-pv-num", "data-part": "num" }, num));
+    if (texLabel) parts.push(h("span", { class: "sp-pv-label", "data-part": "label" }, `(${texLabel})`));
     parts.push(h("span", { class: "sp-pv-where", "data-part": "page" }, t("targetPage").replace("{page}", label)));
     if (pct != null) parts.push(h("span", { class: "sp-pv-where", "data-part": "pos" }, t("targetPos").replace("{pct}", String(pct))));
     const full = [
+      num ? `${t("targetNumber")}: ${num}` : "",
       texLabel ? `${t("targetLabel")}: ${texLabel}` : "",
       tag ? `${t("targetTag")}: ${name}` : "",
       t("targetPageFull").replace("{page}", label),
@@ -493,7 +526,30 @@ class PreviewWindow {
     this.fitInfo();
   }
 
-  /** Hide parts of the target info that do not fit: position, then label, then tag, then page. */
+  /**
+   * The target's printed number: from the .aux file when the host read it, otherwise from
+   * the destination name when that is known to be, or seen to be, the printed number.
+   */
+  private async targetNumber(tag: string | null): Promise<string | null> {
+    const { name, pageIndex } = this.target;
+    const known = name ? this.viewer.destLabels.get(name) : undefined;
+    if (known) return known.number ?? null;
+    const num = nameNumber(name, tag);
+    if (!num) return null;
+    const kind = tagKind(tag!);
+    // Parts are usually printed in Roman numerals ("Part I" for "part.1").
+    if (kind === "section" && !/^part$/i.test(tag!)) return num;
+    if (kind !== "equation" && kind !== "float" && kind !== "theorem") return null;
+    try {
+      const content = await (await this.doc.getPage(pageIndex + 1)).getTextContent();
+      const text = content.items.map((it: any) => it.str ?? "").join("").replace(/\s+/g, "");
+      return numberOnPage(text, kind, num) ? num : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Hide parts of the target info that do not fit: position, label, number, tag, then page. */
   private fitInfo() {
     const parts = [...this.info.querySelectorAll<HTMLElement>("[data-part]")];
     for (const p of parts) p.hidden = false;
@@ -504,7 +560,7 @@ class PreviewWindow {
       const shown = parts.filter((p) => !p.hidden);
       return shown.reduce((w, p) => w + p.offsetWidth, 0) + gap * Math.max(0, shown.length - 1);
     };
-    for (const key of ["pos", "label", "tag", "page"]) {
+    for (const key of ["pos", "label", "num", "tag", "page"]) {
       if (needed() <= room) break;
       const p = parts.find((x) => x.dataset.part === key);
       if (p) p.hidden = true;

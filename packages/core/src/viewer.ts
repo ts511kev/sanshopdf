@@ -19,6 +19,7 @@ import { localPreviewMemory, type PreviewMemory } from "./preview-memory";
 import { forgetDocument, rememberDocument, rememberedLocation, rememberLocation, restoreSession, startSession } from "./session";
 import {
   defaultFeatures,
+  type DestLabel,
   type DocumentSource,
   type Features,
   type FileAdapter,
@@ -80,8 +81,8 @@ export class SanshoViewer {
   readonly t: T;
   readonly features: Features;
   readonly previewMemory: PreviewMemory;
-  /** \label names by destination name, for the reference preview (see setDestLabels). */
-  destLabels: ReadonlyMap<string, string> = new Map();
+  /** \label names and numbers by destination name, for the reference preview (see setDestLabels). */
+  destLabels: ReadonlyMap<string, DestLabel> = new Map();
   readonly eventBus: InstanceType<typeof EventBus>;
   readonly linkService: InstanceType<typeof PDFLinkService>;
   readonly pdfViewer: InstanceType<typeof PDFViewer>;
@@ -774,12 +775,17 @@ export class SanshoViewer {
   }
 
   /**
-   * Names written with \label in the .tex file, keyed by the destination name hyperref
-   * gave them (e.g. "equation.2.1" -> "eq:main"). Hosts that can read the .aux file pass
-   * them; previews opened afterwards show them. Null or an empty map clears them.
+   * Names written with \label in the .tex file and their printed numbers, keyed by the
+   * destination name hyperref gave them (e.g. "equation.2.1" -> eq:main, "1"). Hosts that
+   * can read the .aux file pass them; previews opened afterwards show them. Null or an
+   * empty map clears them.
    */
-  setDestLabels(labels: Record<string, string> | null) {
-    this.destLabels = new Map(Object.entries(labels ?? {}));
+  setDestLabels(labels: Record<string, DestLabel> | null) {
+    const map = new Map<string, DestLabel>();
+    for (const [dest, v] of Object.entries(labels ?? {})) {
+      if (v && typeof v.label === "string") map.set(dest, { label: v.label, number: typeof v.number === "string" ? v.number : undefined });
+    }
+    this.destLabels = map;
   }
 
   openView(target: "tab" | "window", location: ViewLocation) {

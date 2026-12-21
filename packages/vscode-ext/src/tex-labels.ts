@@ -1,6 +1,7 @@
-// \label names from a LaTeX .aux file, keyed by the PDF destination hyperref made for them.
+// \label names and printed numbers from a LaTeX .aux file, keyed by the PDF destination
+// hyperref made for them.
 //
-//   \newlabel{eq:main}{{1}{1}{Method}{equation.2.1}{}}  ->  "equation.2.1" => "eq:main"
+//   \newlabel{eq:main}{{1}{1}{Method}{equation.2.1}{}}  ->  "equation.2.1" => eq:main, 1
 //
 // Files pulled in by \include are listed in the main .aux as \@input{chapter.aux}.
 
@@ -20,9 +21,28 @@ function group(s: string, i: number): [string, number] | null {
   return null;
 }
 
+export interface TexLabel {
+  label: string;
+  /** The number as printed (e.g. "2.1", "A"), if any. */
+  number?: string;
+}
+
+/** Plain text of a number field: "\\relax 2.1" -> "2.1", "\\textup {(i)}" -> "(i)". */
+export function plainNumber(field: string): string | undefined {
+  const s = field
+    // Commands whose arguments are settings, not text.
+    .replace(/\\(?:fontsize\s*\{[^}]*\}\s*\{[^}]*\}|(?:text)?color\s*(?:\[[^\]]*\])?\{[^}]*\})/g, "")
+    .replace(/\\[A-Za-z@]+\*?\s*/g, "")
+    .replace(/\\./g, "")
+    .replace(/[{}~]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return s && s.length <= 24 ? s : undefined;
+}
+
 /** Parse one .aux text: the labels it defines and the other .aux files it inputs. */
-export function parseAux(text: string): { labels: Record<string, string>; inputs: string[] } {
-  const labels: Record<string, string> = {};
+export function parseAux(text: string): { labels: Record<string, TexLabel>; inputs: string[] } {
+  const labels: Record<string, TexLabel> = {};
   const inputs: string[] = [];
   const re = /\\newlabel(?=\{)|\\@input(?=\{)/g;
   let m: RegExpExecArray | null;
@@ -50,7 +70,7 @@ export function parseAux(text: string): { labels: Record<string, string>; inputs
     }
     // Without hyperref the entry has only two fields and there is no destination.
     const anchor = fields[3]?.trim();
-    if (anchor && !(anchor in labels)) labels[anchor] = name[0];
+    if (anchor && !(anchor in labels)) labels[anchor] = { label: name[0], number: plainNumber(fields[0]) };
   }
   return { labels, inputs };
 }

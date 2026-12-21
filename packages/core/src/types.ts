@@ -72,6 +72,13 @@ export interface FileAdapter {
   saveAs(source: DocumentSource, data: () => Promise<Uint8Array>): Promise<unknown | null>;
 }
 
+/** What the .tex file says about a PDF destination (see SanshoViewer.setDestLabels). */
+export interface DestLabel {
+  label: string;
+  /** The number as printed, e.g. "2.1". */
+  number?: string;
+}
+
 export interface ViewerOptions {
   container: HTMLElement;
   resources: PdfResources;

@@ -7,6 +7,7 @@ export type {
   LicenseEntry,
   PdfResources,
   ViewLocation,
+  DestLabel,
   DocumentSource,
   FileAdapter,
   ViewerOptions,

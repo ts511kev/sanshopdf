@@ -650,13 +650,15 @@
   color: var(--sp-tag);
   font-weight: 600;
 }
-/* Citation key or \label of the target, next to its tag */
+/* Printed number of the target, then its citation key or \label */
+.sp-pv-num {
+  color: var(--sp-text);
+  font-weight: 600;
+}
 .sp-pv-label {
   max-width: 16em;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--sp-text);
-  font-weight: 600;
 }
 .sp-pv-tag[data-kind="equation"] { --sp-tag: #7cb8ff; }
 .sp-pv-tag[data-kind="section"] { --sp-tag: #7ddc8a; }

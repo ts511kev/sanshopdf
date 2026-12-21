@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { parseAux } from "./tex-labels";
+import { parseAux, type TexLabel } from "./tex-labels";
 import { parseSyncTex, forwardSearch, reverseSearch, type SyncData } from "./synctex";
 
 const VIEW_TYPE = "sanshopdf.viewer";
@@ -111,11 +111,11 @@ class Preview {
 }
 
 /**
- * \label names for the PDF's destinations, from the .aux file of the same name and the
+ * \label names and numbers for the PDF's destinations, from the .aux file of the same name and the
  * files it inputs. Empty when there is no .aux or it cannot be read.
  */
-async function readLabels(pdf: vscode.Uri): Promise<Record<string, string>> {
-  const labels: Record<string, string> = {};
+async function readLabels(pdf: vscode.Uri): Promise<Record<string, TexLabel>> {
+  const labels: Record<string, TexLabel> = {};
   const dir = vscode.Uri.joinPath(pdf, "..");
   const seen = new Set<string>();
   const visit = async (uri: vscode.Uri, depth: number) => {
