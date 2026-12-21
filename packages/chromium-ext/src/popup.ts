@@ -1,4 +1,4 @@
-import { ext, getMode, setMode, pathFromViewerUrl, viewerUrl, viewerUrlFor, type ViewerMode } from "./shared";
+import { ext, getMode, setMode, IS_FIREFOX, pathFromViewerUrl, viewerUrl, viewerUrlFor, type ViewerMode } from "./shared";
 
 const msg = (k: string) => ext.i18n.getMessage(k) || k;
 
@@ -16,7 +16,20 @@ async function init() {
   for (const r of radios) r.checked = r.value === mode;
   for (const r of radios) r.addEventListener("change", () => r.checked && void setMode(r.value as ViewerMode));
 
-  if (ext.extension?.isAllowedFileSchemeAccess && !(await ext.extension.isAllowedFileSchemeAccess())) {
+  if (IS_FIREFOX) {
+    // Firefox may install the extension without access to websites; without it no PDF is redirected.
+    const all = { origins: ["<all_urls>"] };
+    if (!(await ext.permissions.contains(all))) {
+      const note = document.getElementById("fileNote")!;
+      note.querySelector("[data-msg]")!.textContent = msg("hostAccessOff");
+      const button = document.getElementById("details")!;
+      button.textContent = msg("grantAccess");
+      note.hidden = false;
+      button.addEventListener("click", async () => {
+        if (await ext.permissions.request(all)) note.hidden = true;
+      });
+    }
+  } else if (ext.extension?.isAllowedFileSchemeAccess && !(await ext.extension.isAllowedFileSchemeAccess())) {
     const note = document.getElementById("fileNote")!;
     note.hidden = false;
     document.getElementById("details")!.addEventListener("click", () => {
@@ -36,7 +49,7 @@ document.getElementById("refresh")!.addEventListener("click", async () => {
     else await ext.tabs.reload(tab.id);
   } else if (tab.url.startsWith(viewerUrl())) {
     await ext.tabs.reload(tab.id);
-  } else if (mode === "sansho" && /^file:/i.test(tab.url)) {
+  } else if (mode === "sansho" && /^file:/i.test(tab.url) && !IS_FIREFOX) {
     await ext.tabs.update(tab.id, { url: viewerUrlFor(tab.url) });
   } else {
     // Network PDFs are redirected (or not) by the rules when reloaded.

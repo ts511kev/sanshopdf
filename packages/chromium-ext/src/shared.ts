@@ -7,6 +7,10 @@ export const DEFAULT_MODE: ViewerMode = "sansho";
 
 export const ext: any = (globalThis as any).browser ?? (globalThis as any).chrome;
 
+declare const __SP_FIREFOX__: boolean | undefined;
+/** Set by the Firefox build (packages/firefox-ext), which reuses this package's pages. */
+export const IS_FIREFOX = typeof __SP_FIREFOX__ !== "undefined" && __SP_FIREFOX__;
+
 export const viewerUrl = () => ext.runtime.getURL("viewer.html");
 
 export function viewerUrlFor(pdfUrl: string) {

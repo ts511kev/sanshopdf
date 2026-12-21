@@ -6,6 +6,7 @@
     "packages/core",
     "packages/standalone",
     "packages/chromium-ext",
+    "packages/firefox-ext",
     "packages/vscode-ext"
   ],
   "scripts": {
@@ -14,7 +15,8 @@
     "build:standalone": "node scripts/icon.mjs && npm run build -w @sanshopdf/standalone",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "build:chromium": "node scripts/icon.mjs && npm run build -w @sanshopdf/chromium-ext",
-    "build:vscode": "node scripts/icon.mjs && npm run build -w packages/vscode-ext"
+    "build:vscode": "node scripts/icon.mjs && npm run build -w packages/vscode-ext",
+    "build:firefox": "node scripts/icon.mjs && npm run build -w @sanshopdf/firefox-ext"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

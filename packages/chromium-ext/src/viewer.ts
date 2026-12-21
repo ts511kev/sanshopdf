@@ -1,5 +1,5 @@
 import { SanshoViewer, type LicenseEntry } from "@sanshopdf/core";
-import { ext, getMode, pathFromViewerUrl, viewerUrl } from "./shared";
+import { ext, getMode, IS_FIREFOX, pathFromViewerUrl, viewerUrl } from "./shared";
 
 declare const __SP_LICENSES__: LicenseEntry[];
 
@@ -57,6 +57,12 @@ async function load(url: string) {
   try {
     let data: ArrayBuffer;
     if (url.startsWith("file:")) {
+      // Firefox never lets extensions read local files.
+      if (IS_FIREFOX) {
+        viewer.showLoading(false);
+        viewer.toast(ext.i18n.getMessage("fileFirefox"), 15000);
+        return;
+      }
       if (ext.extension?.isAllowedFileSchemeAccess && !(await ext.extension.isAllowedFileSchemeAccess())) {
         viewer.showLoading(false);
         viewer.toast(ext.i18n.getMessage("fileAccessOff"), 15000);
@@ -83,7 +89,8 @@ async function load(url: string) {
 async function start(url: string) {
   if ((await getMode()) === "default") {
     if (url.startsWith("file:")) {
-      // Extension pages cannot navigate to file: themselves; the tabs API can.
+      // Extension pages cannot navigate to file: themselves; the tabs API can (not in Firefox,
+      // where local PDFs are never shown here in the first place).
       const tab = await ext.tabs.getCurrent();
       if (tab?.id != null) return void ext.tabs.update(tab.id, { url });
     } else {

@@ -13,5 +13,8 @@
   "openInThisWindow": { "message": "このウィンドウで開く" },
   "newTabShort": { "message": "新しいタブ" },
   "newWindowShort": { "message": "新しいウィンドウ" },
-  "thisWindowShort": { "message": "このウィンドウ" }
+  "thisWindowShort": { "message": "このウィンドウ" },
+  "fileFirefox": { "message": "Firefoxでは拡張機能がパソコン内のファイルを読めないため、この方法では開けません。SanshoPDFの「開く」ボタンか、ファイルをこの画面にドラッグして開いてください。" },
+  "hostAccessOff": { "message": "PDFをSanshoPDFで開くには、すべてのWebサイトへのアクセスを許可してください。" },
+  "grantAccess": { "message": "アクセスを許可" }
 }

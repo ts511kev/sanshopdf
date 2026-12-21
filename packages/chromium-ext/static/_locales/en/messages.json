@@ -13,5 +13,8 @@
   "openInThisWindow": { "message": "In this window" },
   "newTabShort": { "message": "New tab" },
   "newWindowShort": { "message": "New window" },
-  "thisWindowShort": { "message": "This window" }
+  "thisWindowShort": { "message": "This window" },
+  "fileFirefox": { "message": "Firefox does not let extensions read files on this computer, so this PDF cannot be opened this way. Use SanshoPDF's Open button or drag the file onto the viewer." },
+  "hostAccessOff": { "message": "To open PDFs in SanshoPDF, allow access to all websites." },
+  "grantAccess": { "message": "Allow access" }
 }

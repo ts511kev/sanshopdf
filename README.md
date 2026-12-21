@@ -3,15 +3,16 @@
 参照リンクをプレビューしながら読むためのPDFビューア。文書内のリンクにマウスオーバーすると、参照先（図・式・文献など）を小窓でプレビューする。
 本当に自分の都合に合わせたツールであり、生成AIを活用して作っている。
 
-現時点で、次の3つの方式で提供中。
+現時点で、次の4つの方式で提供中。
 
 | 形 | 使い方 | 出力 |
 | --- | --- | --- |
 | 単一HTML | ファイル1つをブラウザで開くだけ。インストール不要・オフライン動作 | `SanshoPDF-<版>.html`（約2.5 MB） |
 | Chromium版ブラウザ拡張（Chrome / Edge） | ブラウザで開いたPDFをSanshoPDFで表示 | `SanshoPDF-chromium-<版>.zip` |
+| Firefox版ブラウザ拡張 | ブラウザで開いたPDFをSanshoPDFで表示 | `SanshoPDF-firefox-<版>.zip` |
 | VSCode拡張 | VSCodeでのPDF表示に対応。LaTeXのSyncTeXに対応 | `SanshoPDF-vscode-<版>.vsix` |
 
-配布物は `release/<版>/`（例: `release/0.1.0/`）に置いてある。Firefox版は今後対応したいと思っている。
+配布物は `release/<版>/`（例: `release/0.1.0/`）に置いてある。
 
 ## 機能
 
@@ -32,6 +33,7 @@ LaTeXのanimateパッケージで作成した動画を表示できる。本ツ�
 ## 必要なもの
 
 - Chromium版ブラウザ拡張: Chrome / Edge 128 以降
+- Firefox版ブラウザ拡張: Firefox 145 以降
 - VSCode拡張: VS Code 1.95 以降
 
 ## インストール
@@ -63,6 +65,17 @@ ChromeでもEdgeでも、まず `release/<版>/SanshoPDF-chromium-<版>.zip` を
 ツールバーの SanshoPDF のボタンから、ブラウザ標準のビューアと SanshoPDF を切り替え可能。
 同じメニューの「空のビューアを開く」から、PDFを開いていない SanshoPDF を新しいタブ・新しいウィンドウ・このウィンドウ（今のタブ）で開ける。ビューアの選択に関係なく、開くのは SanshoPDF である。
 
+### Firefox版ブラウザ拡張
+
+Firefoxの通常版は、Mozillaの署名がある拡張機能しか常用として入れられない。署名はまだしていないので、今は試用として一時的に読み込む（Firefoxを終了すると外れる）。
+
+1. アドレスバーに `about:debugging#/runtime/this-firefox` と入力して開く。
+2. 「一時的なアドオンを読み込む」を押し、`release/<版>/SanshoPDF-firefox-<版>.zip` を選ぶ。
+3. ツールバーのパズルのアイコン（拡張機能）から SanshoPDF をピン留めしておくと、ボタンをすぐ押せる。
+4. SanshoPDF のメニューに「すべてのWebサイトへのアクセスを許可してください」と出たときは、「アクセスを許可」を押す。
+
+使い方は Chromium版と同じ。ただし Firefoxでは拡張機能がパソコン内のファイルを読めないため、パソコン内のPDF（`file://`）は Firefox標準のビューアで開く。SanshoPDFで読みたいときは、SanshoPDFの「開く」ボタンを使うか、ファイルをビューアにドラッグする。
+
 ### VSCode拡張のインストール
 
 `release/<版>/SanshoPDF-vscode-<版>.vsix` を、VS Codeの拡張機能ビューの「…」→「VSIX からのインストール」で入れる。
@@ -85,6 +98,7 @@ npm run build
 | --- | --- |
 | `npm run build:standalone` | 単一HTML |
 | `npm run build:chromium` | Chromium版ブラウザ拡張（Chrome / Edge） |
+| `npm run build:firefox` | Firefox版ブラウザ拡張 |
 | `npm run build:vscode` | VS Code拡張（`.vsix` まで作成） |
 | `npm run typecheck` | TypeScriptの型チェック |
 | `npm run icon` | `icon/icon.svg` から各サイズのアイコンを生成 |
@@ -101,6 +115,7 @@ packages/
     src/
   standalone/    単一HTML版
   chromium-ext/  Chromium版ブラウザ拡張: Chrome / Edge（Manifest V3）
+  firefox-ext/   Firefox版ブラウザ拡張（Manifest V3）。画面とメッセージは chromium-ext のものを使い、マニフェストと背景処理だけ別
   vscode-ext/    VS Code拡張（カスタムエディタ + SyncTeX）
 icon/            アイコン（SVG）
 scripts/         アイコン生成スクリプト
