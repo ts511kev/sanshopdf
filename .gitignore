@@ -1,5 +1,7 @@
 node_modules/
 build/
+# Release builds: published on GitHub Releases, not kept in the repository.
+release/
 *.log
 samples/
 
