@@ -157,7 +157,7 @@ function resize({ w, h, rgba }, size) {
 // ---------------------------------------------------------------- SVG rendering
 
 // SVG is rasterized by an installed Chrome/Edge in headless mode, so no image library is needed.
-function findBrowser() {
+function findBrowsers() {
   const env = process.env.SANSHO_BROWSER;
   const candidates = [
     env,
@@ -171,9 +171,28 @@ function findBrowser() {
     "/usr/bin/chromium",
     "/usr/bin/microsoft-edge",
   ].filter(Boolean);
-  const found = candidates.find((p) => existsSync(p));
-  if (!found) throw new Error("Chrome or Edge is needed to render icon/icon.svg (or set SANSHO_BROWSER).");
+  const found = candidates.filter((p) => existsSync(p));
+  if (!found.length) throw new Error("Chrome or Edge is needed to render icon/icon.svg (or set SANSHO_BROWSER).");
   return found;
+}
+
+const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+/**
+ * Wait until `file` is a complete PNG. Edge's launcher may exit at once and leave the
+ * work to another process, so the screenshot can appear after the command has returned.
+ */
+function waitForPng(file, timeout) {
+  for (const end = Date.now() + timeout; ; sleep(50)) {
+    if (existsSync(file)) {
+      try {
+        if (readFileSync(file).subarray(-8, -4).toString("ascii") === "IEND") return true;
+      } catch {
+        // Still being written.
+      }
+    }
+    if (Date.now() > end) return false;
+  }
 }
 
 const R = 256; // render size; smaller sizes are downsampled from this
@@ -190,24 +209,33 @@ function renderSvg(svgText) {
       html,
       `<!DOCTYPE html><html><body style="margin:0;background:transparent">${img(0, "")}${img(R + 32, "filter:grayscale(1)")}</body></html>`,
     );
-    const shot = join(dir, "shot.png");
-    const r = spawnSync(
-      findBrowser(),
-      [
-        "--headless=new",
-        "--disable-gpu",
-        "--hide-scrollbars",
-        "--no-first-run",
-        "--force-device-scale-factor=1",
-        "--default-background-color=00000000",
-        `--user-data-dir=${join(dir, "profile")}`,
-        "--window-size=800,600",
-        `--screenshot=${shot}`,
-        pathToFileURL(html).href,
-      ],
-      { timeout: 60_000 },
-    );
-    if (!existsSync(shot)) throw new Error(`browser did not write a screenshot: ${r.stderr}`);
+    let shot = null;
+    const failures = [];
+    for (const [n, browser] of findBrowsers().entries()) {
+      const file = join(dir, `shot-${n}.png`);
+      const r = spawnSync(
+        browser,
+        [
+          "--headless=new",
+          "--disable-gpu",
+          "--hide-scrollbars",
+          "--no-first-run",
+          "--force-device-scale-factor=1",
+          "--default-background-color=00000000",
+          `--user-data-dir=${join(dir, `profile-${n}`)}`,
+          "--window-size=800,600",
+          `--screenshot=${file}`,
+          pathToFileURL(html).href,
+        ],
+        { timeout: 60_000 },
+      );
+      if (!r.error && waitForPng(file, 15_000)) {
+        shot = file;
+        break;
+      }
+      failures.push(`${browser}: ${r.error?.message ?? `exit code ${r.status}`} ${r.stderr ?? ""}`.trim());
+    }
+    if (!shot) throw new Error(`no browser wrote a screenshot:\n${failures.join("\n")}`);
     const page = decodePng(readFileSync(shot));
     const crop = (x0) => {
       const rgba = Buffer.alloc(R * R * 4);
@@ -216,7 +244,12 @@ function renderSvg(svgText) {
     };
     return { color: crop(0), gray: crop(R + 32) };
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    try {
+      // The browser may hold its profile for a moment after the screenshot is written.
+      rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    } catch {
+      console.warn(`could not remove the temporary folder ${dir}`);
+    }
   }
 }
 
