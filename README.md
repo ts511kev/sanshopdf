@@ -99,7 +99,7 @@ ChromeでもEdgeでも、まず Releases の `SanshoPDF-chromium-<版>.zip` を�
 ### Firefox版ブラウザ拡張
 
 > [!NOTE]
-> Firefox版は、今のところ一時的な読み込みでの利用のみ（Firefoxを終了すると外れる）。Firefoxの通常版は Mozilla の署名がある拡張機能しか常用として入れられないため、Firefox アドオン（addons.mozilla.org）への登録を予定している。
+> Firefox版は、今のところ一時的な読み込みでの利用のみ（Firefoxを終了すると外れる）。Firefoxの通常版は Mozilla の署名がある拡張機能しか常用として入れられないため、Firefox アドオン（addons.mozilla.org）への登録を申請中。
 
 1. アドレスバーに `about:debugging#/runtime/this-firefox` と入力して開く。
 2. 「一時的なアドオンを読み込む」を押し、Releases の `SanshoPDF-firefox-<版>.zip` を選ぶ。
@@ -110,7 +110,7 @@ ChromeでもEdgeでも、まず Releases の `SanshoPDF-chromium-<版>.zip` を�
 
 ### VSCode拡張のインストール
 
-Releases の `SanshoPDF-vscode-<版>.vsix` を、VS Codeの拡張機能ビューの「…」→「VSIX からのインストール」で入れる。
+[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode) からインストールする。VS Codeの拡張機能ビューで「SanshoPDF」を検索してもよい。
 
 ## ビルド
 Node.jsが必要。
