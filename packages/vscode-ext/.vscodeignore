@@ -2,6 +2,7 @@
 !build/**
 !l10n/**
 !package.json
+!README.md
 !package.nls.json
 !package.nls.ja.json
 !icon.png
