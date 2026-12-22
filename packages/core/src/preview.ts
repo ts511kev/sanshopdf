@@ -212,6 +212,8 @@ class PreviewWindow {
   private pagesEl: HTMLDivElement;
   private pageLabel: HTMLSpanElement;
   private info: HTMLSpanElement;
+  private center: HTMLDivElement;
+  private actions: HTMLDivElement;
   private zoomLabel: HTMLSpanElement;
   private pageEls: HTMLDivElement[] = [];
   private sizes: PageSize[] = [];
@@ -238,8 +240,8 @@ class PreviewWindow {
 
     this.pageLabel = h("span", { class: "sp-label sp-pv-pagelabel", title: t("pageNumber") });
     this.zoomLabel = h("span", { class: "sp-label sp-pv-zoomlabel", title: t("zoomLevel") });
-    // Where the link points (tag, page, position). Takes the free space of the header
-    // and drops its parts when they do not fit (see fitInfo).
+    // Where the link points (tag, page, position), at the left end of the header. Drops
+    // its parts when they do not fit (see fitInfo).
     this.info = h("span", { class: "sp-pv-info" });
     const noDrag = (b: HTMLElement) => {
       b.addEventListener("mousedown", (e) => e.stopPropagation());
@@ -248,19 +250,27 @@ class PreviewWindow {
     const head = h(
       "div",
       { class: "sp-pv-head" },
-      noDrag(iconButton("pageUp", t("prevPage"), () => this.stepPage(-1))),
-      this.pageLabel,
-      noDrag(iconButton("pageDown", t("nextPage"), () => this.stepPage(1))),
-      h("span", { class: "sp-sep" }),
-      noDrag(iconButton("zoomOut", t("zoomOut"), () => this.setScale(this.scale / ZOOM_STEP))),
-      this.zoomLabel,
-      noDrag(iconButton("zoomIn", t("zoomIn"), () => this.setScale(this.scale * ZOOM_STEP))),
-      noDrag(iconButton("zoomReset", t("zoomReset"), () => this.resetScale())),
       this.info,
-      noDrag(iconButton("jump", t("jump"), () => this.jump())),
-      f.previewNewTab ? noDrag(iconButton("newTab", t("newTab"), () => this.openElsewhere("tab"), "sp-btn-open")) : null,
-      f.previewNewWindow ? noDrag(iconButton("newWindow", t("newWindow"), () => this.openElsewhere("window"), "sp-btn-open")) : null,
-      noDrag(iconButton("close", t("close"), () => this.close(), "sp-pv-close")),
+      (this.center = h(
+        "div",
+        { class: "sp-pv-group" },
+        noDrag(iconButton("pageUp", t("prevPage"), () => this.stepPage(-1))),
+        this.pageLabel,
+        noDrag(iconButton("pageDown", t("nextPage"), () => this.stepPage(1))),
+        h("span", { class: "sp-sep" }),
+        noDrag(iconButton("zoomOut", t("zoomOut"), () => this.setScale(this.scale / ZOOM_STEP))),
+        this.zoomLabel,
+        noDrag(iconButton("zoomIn", t("zoomIn"), () => this.setScale(this.scale * ZOOM_STEP))),
+        noDrag(iconButton("zoomReset", t("zoomReset"), () => this.resetScale())),
+      )),
+      (this.actions = h(
+        "div",
+        { class: "sp-pv-group sp-pv-actions" },
+        noDrag(iconButton("jump", t("jump"), () => this.jump())),
+        f.previewNewTab ? noDrag(iconButton("newTab", t("newTab"), () => this.openElsewhere("tab"), "sp-btn-open")) : null,
+        f.previewNewWindow ? noDrag(iconButton("newWindow", t("newWindow"), () => this.openElsewhere("window"), "sp-btn-open")) : null,
+        noDrag(iconButton("close", t("close"), () => this.close(), "sp-pv-close")),
+      )),
     );
     this.pagesEl = h("div", { class: "sp-pv-pages" });
     this.scroll = h("div", { class: "sp-pv-scroll" }, this.pagesEl);
@@ -553,8 +563,19 @@ class PreviewWindow {
   private fitInfo() {
     const parts = [...this.info.querySelectorAll<HTMLElement>("[data-part]")];
     for (const p of parts) p.hidden = false;
+    const px = (v: string) => parseFloat(v) || 0;
     const style = getComputedStyle(this.info);
-    const room = this.info.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const pad = px(style.paddingLeft) + px(style.paddingRight);
+    // The middle group is centred while the info fits beside it; a longer info pushes it
+    // to the right, up to the buttons at the right end.
+    const head = this.info.parentElement!;
+    const hs = getComputedStyle(head);
+    const actions = [...this.actions.children].reduce((w, b) => w + (b as HTMLElement).offsetWidth, 0);
+    const free = () => head.clientWidth - px(hs.paddingLeft) - px(hs.paddingRight) - this.center.offsetWidth - actions - pad - 8;
+    // In a very narrow window the buttons matter more than the page and zoom figures.
+    head.classList.remove("sp-narrow");
+    if (free() < 0) head.classList.add("sp-narrow");
+    const room = free();
     const gap = parseFloat(style.columnGap) || 0;
     const needed = () => {
       const shown = parts.filter((p) => !p.hidden);
@@ -565,6 +586,7 @@ class PreviewWindow {
       const p = parts.find((x) => x.dataset.part === key);
       if (p) p.hidden = true;
     }
+    this.info.style.minWidth = `${Math.max(0, Math.min(Math.ceil(needed()), room) + pad)}px`;
   }
 
   private updateLabels() {

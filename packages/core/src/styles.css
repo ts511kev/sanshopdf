@@ -620,18 +620,33 @@
   height: 26px;
   flex: none;
 }
-.sp-pv-head > .sp-label,
-.sp-pv-head > .sp-sep {
+/* Left: target info. Middle: pages and zoom. Right: jump, open elsewhere, close. */
+.sp-pv-group {
+  display: flex;
+  align-items: center;
+  gap: 1px;
   flex: none;
 }
-/* Target info: fills the free space; its parts are hidden when they do not fit */
+.sp-pv-group > * {
+  flex: none;
+}
+.sp-narrow .sp-pv-group > .sp-label,
+.sp-narrow .sp-pv-group > .sp-sep {
+  display: none;
+}
+.sp-pv-actions {
+  flex: 1 1 0;
+  min-width: max-content;
+  justify-content: flex-end;
+}
+/* Target info: its parts are hidden when they do not fit (min-width is set by fitInfo) */
 .sp-pv-info {
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 6px;
   padding: 0 6px;
   white-space: nowrap;
