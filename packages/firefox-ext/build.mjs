@@ -33,13 +33,6 @@ await esbuild.build({
   legalComments: "none",
   loader: { ".svg": "dataurl" },
   define: { __SP_LICENSES__: JSON.stringify(licenses()), __SP_FIREFOX__: "true" },
-  plugins: [
-    {
-      // Core modules this edition does without.
-      name: "left-out",
-      setup: (b) => b.onResolve({ filter: /^\.\/ambient$/ }, () => ({ path: join(here, "src/none.ts") })),
-    },
-  ],
   logLevel: "warning",
 });
 writeFileSync(join(out, "viewer.css"), await buildCss());

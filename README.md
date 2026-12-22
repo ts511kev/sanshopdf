@@ -17,6 +17,8 @@
 </p>
 
 <p align="center">
+  <a href="https://ts511kev.github.io/sanshopdf/"><b>ブラウザで試す</b></a>
+  ·
   <a href="https://github.com/ts511kev/sanshopdf/releases/latest"><b>ダウンロード</b></a>
   ·
   <a href="#インストール">インストール</a>

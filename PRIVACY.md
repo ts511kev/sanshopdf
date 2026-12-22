@@ -30,6 +30,8 @@ PDF を表示するために、次の情報を利用者の端末の中だけで�
 
 ブラウザ拡張は、利用者が開いた PDF を、その PDF があるサイトから読み込みます。このとき、ブラウザで普通に開く場合と同じように、そのサイトの Cookie が送られます。それ以外の通信は行いません。
 
+[デモページ](https://ts511kev.github.io/sanshopdf/)は GitHub Pages に置いており、GitHub がアクセス元の IP アドレスなどを記録することがあります。デモページで開いた PDF は送信されません。
+
 ### 問い合わせ
 
 [GitHub の Issues](https://github.com/ts511kev/sanshopdf/issues) へお願いします。
@@ -59,6 +61,8 @@ Removing the extension or clearing the browser's site data deletes this informat
 ### Network use
 
 The browser extensions load the PDF the user opened from the site that hosts it. As when the browser opens it normally, that site's cookies are sent with the request. There is no other network use.
+
+The [demo page](https://ts511kev.github.io/sanshopdf/) is hosted on GitHub Pages, where GitHub may log visitors' IP addresses and similar data. PDFs opened in the demo page are not uploaded.
 
 ### Contact
 

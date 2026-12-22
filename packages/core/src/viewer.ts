@@ -8,7 +8,6 @@ import { Sidebar } from "./sidebar";
 import { PreviewManager } from "./preview";
 import { printDocument } from "./print";
 import { showHelp } from "./dialogs";
-import { installAmbient } from "./ambient";
 import { fixAnnotationIcons } from "./annotation-icons";
 import { AnimationManager } from "./animations";
 import { CommentManager } from "./comments";
@@ -166,7 +165,6 @@ export class SanshoViewer {
 
     this.bindEvents();
     this.showEmpty(true);
-    installAmbient(this.root, this.el.zoomReset.parentElement as HTMLElement, this.main);
 
     const session = opts.session !== false;
     const childId = /[#&]sp-child=([a-z0-9]+)/.exec(location.hash)?.[1];

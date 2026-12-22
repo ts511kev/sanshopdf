@@ -1,0 +1,64 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amsthm,tikz}
+\usepackage[colorlinks,linkcolor=blue!60!black,citecolor=green!45!black]{hyperref}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}
+\title{Reading Papers Without Losing Your Place}
+\author{A. Reader}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Jumping to a figure or an equation and back breaks the flow of reading.
+We show the target of a reference in a small window, right where the reference is.
+\end{abstract}
+\section{Introduction}\label{sec:intro}
+Most papers refer to results far away from where they are used.
+The growth law in Equation~\eqref{eq:growth} is plotted in Figure~\ref{fig:growth},
+its bound is stated in Theorem~\ref{thm:bound}, and the data are summarised in
+Table~\ref{tab:data}. Section~\ref{sec:method} explains the method, following~\cite{knuth}.
+Moving back and forth between these places costs attention every time.
+
+A preview window keeps the current page in view while the target is shown next to it.
+Readers can still jump to the target when they want to read on from there.
+
+\section{Method}\label{sec:method}
+We model the quantity of interest by
+\begin{equation}\label{eq:growth}
+  f(t) = \frac{K}{1 + e^{-r(t - t_0)}} ,
+\end{equation}
+where $K$ is the capacity, $r$ the rate and $t_0$ the midpoint.
+\begin{theorem}\label{thm:bound}
+For all $t$, $0 < f(t) < K$, and $f$ is increasing when $r > 0$.
+\end{theorem}
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1.1]
+  \draw[->] (0,0) -- (6.4,0) node[right] {$t$};
+  \draw[->] (0,0) -- (0,3.2) node[above] {$f(t)$};
+  \draw[dashed, gray] (0,2.6) -- (6.2,2.6) node[right, black] {$K$};
+  \draw[very thick, blue!70!black, domain=0:6.2, samples=80] plot (\x, {2.6/(1+exp(-2*(\x-3)))});
+  \fill[orange] (3,1.3) circle (2pt) node[right=3pt, black] {$t_0$};
+\end{tikzpicture}
+\caption{The growth law of Equation~\eqref{eq:growth}.}\label{fig:growth}
+\end{figure}
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrr}
+\hline
+Run & $K$ & $r$ & $t_0$ \\
+\hline
+A & 2.6 & 2.0 & 3.0 \\
+B & 3.1 & 1.4 & 2.2 \\
+C & 1.9 & 2.7 & 4.1 \\
+\hline
+\end{tabular}
+\caption{Fitted parameters.}\label{tab:data}
+\end{table}
+\section{Results}\label{sec:results}
+All runs follow the curve of Figure~\ref{fig:growth} closely.
+\begin{thebibliography}{9}
+\bibitem{knuth} D.~E. Knuth, \emph{The \TeX book}, Addison-Wesley, 1984.
+\end{thebibliography}
+\end{document}
