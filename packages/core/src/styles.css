@@ -395,9 +395,22 @@
 @media (prefers-reduced-motion: reduce) {
   .sp-skel-page { animation: none; }
 }
-.sp-panning,
-.sp-panning * {
-  cursor: grabbing !important;
+/* Autoscroll (wheel button): a sheet over everything, with a mark where it was started */
+.sp-autoscroll {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+}
+.sp-autoscroll-mark {
+  position: absolute;
+  display: flex;
+  margin: -17px 0 0 -17px;
+  padding: 1px;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
 }
 
 .sp-empty {

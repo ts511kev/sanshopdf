@@ -1,5 +1,6 @@
 // Link target preview windows.
 import type { PDFDocumentProxy } from "pdfjs-dist";
+import { enableAutoscroll } from "./autoscroll";
 import { h, iconButton, clamp } from "./dom";
 import { getPageSizes, type PageSize } from "./page-sizes";
 import type { SanshoViewer } from "./viewer";
@@ -309,6 +310,7 @@ class PreviewWindow {
       { passive: false },
     );
     this.scroll.addEventListener("scroll", () => this.onScroll());
+    enableAutoscroll(this.scroll, this.el);
 
     // Placement: below the link, inside the main area. The size is the one last given
     // to a preview of this document, if any.
