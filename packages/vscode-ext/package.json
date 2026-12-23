@@ -6,6 +6,15 @@
   "version": "0.2.0",
   "private": true,
   "license": "MIT",
+  "homepage": "https://github.com/ts511kev/sanshopdf",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ts511kev/sanshopdf.git",
+    "directory": "packages/vscode-ext"
+  },
+  "bugs": {
+    "url": "https://github.com/ts511kev/sanshopdf/issues"
+  },
   "engines": {
     "vscode": "^1.95.0"
   },
