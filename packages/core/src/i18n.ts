@@ -68,34 +68,44 @@ const ja = {
   goToSource: "TeXファイルの該当箇所へ移動",
   copy: "コピー",
   findSelection: "選択した文字を検索",
-  helpBody: `
-<h3>ファイル</h3>
-<ul>
-<li>フォルダのボタン、または画面へのドラッグ＆ドロップでPDFを開きます (Ctrl+O)</li>
-<li>フロッピーのボタンで上書き保存 (Ctrl+S)、ペン付きフロッピーで名前を付けて保存 (Ctrl+Shift+S)</li>
-<li>印刷 (Ctrl+P) ではページだけが印刷されます</li>
-</ul>
-<h3>表示</h3>
-<ul>
-<li>拡大・縮小: Ctrl+マウスホイール、Ctrl++ / Ctrl+- 、標準の倍率は Ctrl+0</li>
-<li>ホイールボタンを押したままドラッグすると表示位置を動かせます</li>
-<li>前の位置・次の位置: Alt+← / Alt+→</li>
-<li>ページ移動: PageUp / PageDown、Home / End</li>
-<li>文字検索: Ctrl+F、次の一致は Enter / F3、前の一致は Shift+Enter</li>
-<li>左端のボタンで目次・サムネイルを表示します</li>
-<li>鎖のボタンでリンクを枠で囲みます (文書内のリンクは赤、Webやファイルへのリンクは緑)</li>
-<li>月のボタンでダークモードを切り替えます</li>
-</ul>
-<h3>リンクのプレビュー</h3>
-<ul>
+  helpFile: "ファイル",
+  helpOpen: "PDFを選んで開きます。画面へのドラッグ＆ドロップでも開けます",
+  helpSave: "注釈を含めて、開いているPDFに書き込みます",
+  helpSaveAs: "別のPDFとして保存します",
+  helpPrint: "ページだけを印刷します",
+  helpView: "表示",
+  helpSidebar: "目次とサムネイルを表示します",
+  helpBack: "リンクなどで移動する前の位置に戻ります",
+  helpForward: "戻る前の位置に進みます",
+  helpPrevPage: "1ページ前に移動します",
+  helpNextPage: "1ページ後に移動します",
+  helpZoomOut: "表示を小さくします",
+  helpZoomIn: "表示を大きくします",
+  helpZoomReset: "倍率を標準に戻します",
+  helpLinkFrames: "リンクを枠で囲みます。文書内のリンクは赤、Webやファイルへのリンクは緑です",
+  helpDark: "PDFの色を反転して暗くします",
+  helpFind: "文字を検索します。次の一致は Enter / F3、前の一致は Shift+Enter です",
+  helpViewMore: `
+<li>Ctrl+マウスホイールで拡大・縮小します</li>
+<li>ホイールボタンを押したままドラッグすると、表示位置を動かせます</li>
+<li>Home / End で最初・最後のページに移動します</li>`,
+  helpPreview: "リンクのプレビュー",
+  helpPreviewOff: "リンクにマウスを乗せても小窓を出さないようにします。もう一度押すと元に戻ります",
+  helpJump: "小窓で見ている場所へ、本文を移動します",
+  helpNewTab: "小窓で見ている場所を、別のタブで開きます",
+  helpNewWindow: "小窓で見ている場所を、別のウィンドウで開きます",
+  helpPreviewMore: `
 <li>文書内のリンクにマウスを乗せると、リンク先が小窓で表示されます</li>
-<li>小窓は上部のドラッグで移動、端のドラッグで大きさを変更できます。動かすと×ボタンで閉じるまで残ります</li>
-</ul>
-<h3>注釈</h3>
-<ul>
-<li>テキスト・マーカー・ペンのボタンで注釈を追加し、保存するとPDFに書き込まれます。注釈を選ぶと出る吹き出しのボタンで、コメントを付けられます</li>
-<li>元に戻す: Ctrl+Z、やり直し: Ctrl+Y</li>
-</ul>`,
+<li>小窓は上部のドラッグで移動、端のドラッグで大きさを変更できます。動かすと×ボタンで閉じるまで残ります</li>`,
+  helpNotes: "注釈",
+  helpSelect: "文字や注釈を選びます",
+  helpText: "クリックした場所に文字を書き込みます",
+  helpMarker: "なぞった文字に色を付けます",
+  helpPen: "手書きの線を引きます",
+  helpNotesMore: `
+<li>注釈は、保存するとPDFに書き込まれます</li>
+<li>注釈を選ぶと出る吹き出しのボタンで、コメントを付けられます</li>
+<li>Ctrl+Z で元に戻し、Ctrl+Y でやり直します</li>`,
   helpSyncTex: `<h3>TeX</h3><ul><li>Ctrl+クリック、または右クリックメニューで、TeXファイルの該当箇所へ移動します</li></ul>`,
   helpFileUrl: `<h3>file:// のPDF</h3><ul><li>パソコン内のPDFを開くには、拡張機能の設定で「ファイルの URL へのアクセスを許可する」をオンにしてください</li></ul>`,
 };
@@ -169,34 +179,44 @@ const en: Dict = {
   goToSource: "Go to location in TeX file",
   copy: "Copy",
   findSelection: "Find selected text",
-  helpBody: `
-<h3>File</h3>
-<ul>
-<li>Open a PDF with the folder button or by dragging it onto the window (Ctrl+O)</li>
-<li>Save with the floppy button (Ctrl+S), save as with the floppy-and-pen button (Ctrl+Shift+S)</li>
-<li>Print (Ctrl+P) prints only the pages</li>
-</ul>
-<h3>View</h3>
-<ul>
-<li>Zoom: Ctrl+mouse wheel, Ctrl++ / Ctrl+-, default zoom with Ctrl+0</li>
+  helpFile: "File",
+  helpOpen: "Choose a PDF to open. You can also drag one onto the window",
+  helpSave: "Write to the open PDF, annotations included",
+  helpSaveAs: "Save as another PDF",
+  helpPrint: "Print only the pages",
+  helpView: "View",
+  helpSidebar: "Show the outline and thumbnails",
+  helpBack: "Return to where you were before following a link",
+  helpForward: "Go forward again after going back",
+  helpPrevPage: "Go back one page",
+  helpNextPage: "Go forward one page",
+  helpZoomOut: "Make the pages smaller",
+  helpZoomIn: "Make the pages larger",
+  helpZoomReset: "Return to the default zoom",
+  helpLinkFrames: "Frame the links: red within the document, green to the web and files",
+  helpDark: "Invert the PDF's colors to a dark page",
+  helpFind: "Search the text. Next match: Enter / F3, previous match: Shift+Enter",
+  helpViewMore: `
+<li>Ctrl+mouse wheel zooms</li>
 <li>Hold the wheel button and drag to pan</li>
-<li>Previous / next location: Alt+← / Alt+→</li>
-<li>Pages: PageUp / PageDown, Home / End</li>
-<li>Search: Ctrl+F, next match Enter / F3, previous match Shift+Enter</li>
-<li>The leftmost button shows the outline and thumbnails</li>
-<li>The chain button frames links (red for links within the document, green for web and file links)</li>
-<li>The moon button toggles dark mode</li>
-</ul>
-<h3>Link preview</h3>
-<ul>
+<li>Home / End go to the first / last page</li>`,
+  helpPreview: "Link preview",
+  helpPreviewOff: "Show no window when the mouse is over a link. Press again to turn previews back on",
+  helpJump: "Move the document to the place shown in the preview",
+  helpNewTab: "Open the place shown in the preview in a new tab",
+  helpNewWindow: "Open the place shown in the preview in a new window",
+  helpPreviewMore: `
 <li>Hover a link within the document to see its target in a small window</li>
-<li>Drag the top of the window to move it and its edges to resize it. Once moved, it stays until you close it with ×</li>
-</ul>
-<h3>Annotations</h3>
-<ul>
-<li>Add text, highlights and pen strokes; saving writes them into the PDF. Select an annotation and use its speech-bubble button to attach a comment</li>
-<li>Undo: Ctrl+Z, redo: Ctrl+Y</li>
-</ul>`,
+<li>Drag the top of the window to move it and its edges to resize it. Once moved, it stays until you close it with ×</li>`,
+  helpNotes: "Annotations",
+  helpSelect: "Select text and annotations",
+  helpText: "Write text where you click",
+  helpMarker: "Color the text you drag over",
+  helpPen: "Draw freehand lines",
+  helpNotesMore: `
+<li>Saving writes the annotations into the PDF</li>
+<li>Select an annotation and use its speech-bubble button to attach a comment</li>
+<li>Ctrl+Z undoes, Ctrl+Y redoes</li>`,
   helpSyncTex: `<h3>TeX</h3><ul><li>Ctrl+click, or use the context menu, to go to the location in the TeX file</li></ul>`,
   helpFileUrl: `<h3>file:// PDFs</h3><ul><li>To open PDFs on your computer, turn on "Allow access to file URLs" in the extension's settings</li></ul>`,
 };

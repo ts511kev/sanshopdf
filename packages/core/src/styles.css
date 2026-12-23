@@ -51,7 +51,8 @@
 /* Button areas: dark navy in both themes, white icons, light blue when switched on. */
 .sp-toolbar,
 .sp-findbar,
-.sp-pv-head {
+.sp-pv-head,
+.sp-help-icon {
   --sp-bar-bg: #16213e;
   --sp-bg: #0e1730;
   --sp-bg-raised: #16213e;
@@ -935,6 +936,52 @@
 }
 .sp-dialog-dark a {
   color: #e9a088;
+}
+/* Help: one row per button, "[button]  name (shortcut)  : description" */
+.sp-help-buttons {
+  display: grid;
+  grid-template-columns: max-content max-content 1fr;
+  gap: 5px 10px;
+  margin: 6px 0;
+}
+.sp-help-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+.sp-help-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--sp-bar-bg);
+}
+.sp-help-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.sp-help-keys {
+  color: var(--sp-muted);
+}
+.sp-help-desc {
+  position: relative;
+  padding-left: 12px;
+}
+.sp-help-desc::before {
+  content: ":";
+  position: absolute;
+  left: 0;
+}
+@media (max-width: 560px) {
+  .sp-help-buttons {
+    grid-template-columns: max-content 1fr;
+  }
+  .sp-help-desc {
+    grid-column: 2;
+  }
 }
 .sp-help-foot {
   margin-top: 18px;
