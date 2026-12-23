@@ -30,6 +30,11 @@ PDF と同じ場所に `.synctex.gz` または `.synctex` が必要。LaTeX の�
 
 VS Code 1.95 以降
 
+## リンク
+
+- [GitHub リポジトリ](https://github.com/ts511kev/sanshopdf)：ソースコードと、ブラウザ版（単一 HTML、Chrome / Edge、Firefox）
+- [不具合の報告・要望](https://github.com/ts511kev/sanshopdf/issues)
+
 ## ライセンス
 
 MIT Licence。外部モジュールとそのライセンスはヘルプボタン内で閲覧可。

@@ -56,7 +56,7 @@ console.log(`vscode extension -> ${out}`);
 
 const vsix = releasePath("SanshoPDF-vscode", "vsix");
 const vsce = join(ROOT, "node_modules", "@vscode", "vsce", "vsce");
-const r = spawnSync(process.execPath, [vsce, "package", "--no-dependencies", "--allow-missing-repository", "-o", vsix], {
+const r = spawnSync(process.execPath, [vsce, "package", "--no-dependencies", "-o", vsix], {
   cwd: here,
   stdio: "inherit",
 });
