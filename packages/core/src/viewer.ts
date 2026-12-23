@@ -506,7 +506,7 @@ export class SanshoViewer {
     el.dark = iconButton("dark", t("dark"), () => this.toggleDark());
     el.find = iconButton("find", t("find"), () => this.toggleFind());
     el.help = iconButton("help", t("help"), () =>
-      showHelp(this.root, t, this.opts.extraHelpKeys ?? [], f.modules ? (this.opts.licenses ?? []) : undefined),
+      showHelp(this.root, t, f, this.opts.extraHelpKeys ?? [], f.modules ? (this.opts.licenses ?? []) : undefined),
     );
     setPressed(el.previewOff, false);
     setPressed(el.linkFrames, false);
