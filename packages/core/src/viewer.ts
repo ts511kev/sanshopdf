@@ -5,6 +5,7 @@ import { h, iconButton, setPressed, clamp } from "./dom";
 import { icons } from "./icons";
 import { browserFiles } from "./files";
 import { Sidebar } from "./sidebar";
+import { enableAutoscroll } from "./autoscroll";
 import { PreviewManager } from "./preview";
 import { printDocument } from "./print";
 import { showHelp } from "./dialogs";
@@ -919,30 +920,7 @@ export class SanshoViewer {
       true,
     );
 
-    // Wheel-button drag to pan
-    this.container.addEventListener("mousedown", (e) => {
-      if (e.button !== 1) return;
-      e.preventDefault();
-      const sx = e.clientX;
-      const sy = e.clientY;
-      const sl = this.container.scrollLeft;
-      const st = this.container.scrollTop;
-      this.root.classList.add("sp-panning");
-      const move = (m: MouseEvent) => {
-        this.container.scrollLeft = sl - (m.clientX - sx);
-        this.container.scrollTop = st - (m.clientY - sy);
-      };
-      const up = () => {
-        this.root.classList.remove("sp-panning");
-        window.removeEventListener("mousemove", move);
-        window.removeEventListener("mouseup", up);
-      };
-      window.addEventListener("mousemove", move);
-      window.addEventListener("mouseup", up);
-    });
-    this.container.addEventListener("auxclick", (e) => {
-      if (e.button === 1) e.preventDefault();
-    });
+    enableAutoscroll(this.container, this.main);
 
     // Drag and drop
     if (this.features.open) {

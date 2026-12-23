@@ -88,7 +88,7 @@ const ja = {
   helpFind: "文字を検索します。次の一致は Enter / F3、前の一致は Shift+Enter です",
   helpViewMore: `
 <li>Ctrl+マウスホイールで拡大・縮小します</li>
-<li>ホイールボタンを押したままドラッグすると、表示位置を動かせます</li>
+<li>ホイールボタンを押してからマウスを動かすと、その方向にスクロールします（オートスクロール）。もう一度クリックすると止まります</li>
 <li>Home / End で最初・最後のページに移動します</li>
 <li>文書内のリンクにマウスを乗せると、リンク先がプレビュー小窓で表示されます</li>`,
   helpPreview: "プレビュー小窓",
@@ -203,7 +203,7 @@ const en: Dict = {
   helpFind: "Search the text. Next match: Enter / F3, previous match: Shift+Enter",
   helpViewMore: `
 <li>Ctrl+mouse wheel zooms</li>
-<li>Hold the wheel button and drag to pan</li>
+<li>Click the wheel button and move the mouse to scroll that way (autoscroll). Click again to stop</li>
 <li>Home / End go to the first / last page</li>
 <li>Hover a link within the document to see its target in a preview window</li>`,
   helpPreview: "Preview window",
