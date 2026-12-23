@@ -329,6 +329,11 @@
   overflow: auto;
   background: var(--sp-viewer-bg);
   outline: none;
+  /* The pages are a stacking context of their own. PDF.js gives every link on a page a
+     higher z-index than the one before (0, 2, 4, ...), with no upper limit; here they only
+     order the links among themselves and never rise above the windows and bars over the
+     document. */
+  isolation: isolate;
 }
 .sp-root .pdfViewer .page {
   box-shadow: var(--sp-page-shadow);
@@ -600,7 +605,6 @@
   border: 1px solid var(--sp-border);
   border-radius: 8px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  overflow: hidden;
   min-width: 300px;
   min-height: 160px;
 }
@@ -611,8 +615,10 @@
   gap: 1px;
   padding: 2px 4px;
   border-bottom: 1px solid var(--sp-border);
+  border-radius: 7px 7px 0 0;
   cursor: move;
   user-select: none;
+  touch-action: none;
   flex: none;
 }
 .sp-pv-head .sp-btn {
@@ -712,6 +718,7 @@
   flex: 1;
   overflow-y: scroll;
   overflow-x: auto;
+  border-radius: 0 0 7px 7px;
   background: var(--sp-viewer-bg);
 }
 .sp-pv-pages {
@@ -745,18 +752,25 @@
   opacity: 0;
   transition: opacity 2.5s ease-in 0.3s;
 }
+/* Resize handles: a band along each edge, mostly outside the window so that it is easy to
+   hit without covering the content. As children they count as part of the window, which
+   therefore stays open while the mouse is on them. */
 .sp-pv-resize {
+  --out: -8px;
   position: absolute;
   z-index: 2;
+  user-select: none;
+  touch-action: none;
 }
-.sp-pv-resize[data-dir="e"] { top: 0; right: 0; bottom: 0; width: 6px; cursor: ew-resize; }
-.sp-pv-resize[data-dir="w"] { top: 0; left: 0; bottom: 0; width: 6px; cursor: ew-resize; }
-.sp-pv-resize[data-dir="s"] { left: 0; right: 0; bottom: 0; height: 6px; cursor: ns-resize; }
-.sp-pv-resize[data-dir="n"] { left: 0; right: 0; top: 0; height: 4px; cursor: ns-resize; }
-.sp-pv-resize[data-dir="se"] { right: 0; bottom: 0; width: 12px; height: 12px; cursor: nwse-resize; }
-.sp-pv-resize[data-dir="sw"] { left: 0; bottom: 0; width: 12px; height: 12px; cursor: nesw-resize; }
-.sp-pv-resize[data-dir="ne"] { right: 0; top: 0; width: 12px; height: 4px; cursor: nesw-resize; }
-.sp-pv-resize[data-dir="nw"] { left: 0; top: 0; width: 12px; height: 4px; cursor: nwse-resize; }
+.sp-pv-resize:is([data-dir="n"], [data-dir="s"]) { left: 0; right: 0; height: 12px; cursor: ns-resize; }
+.sp-pv-resize:is([data-dir="e"], [data-dir="w"]) { top: 0; bottom: 0; width: 12px; cursor: ew-resize; }
+.sp-pv-resize:is([data-dir="ne"], [data-dir="nw"], [data-dir="se"], [data-dir="sw"]) { width: 14px; height: 14px; }
+.sp-pv-resize:is([data-dir="ne"], [data-dir="sw"]) { cursor: nesw-resize; }
+.sp-pv-resize:is([data-dir="nw"], [data-dir="se"]) { cursor: nwse-resize; }
+.sp-pv-resize[data-dir^="n"] { top: var(--out); }
+.sp-pv-resize[data-dir^="s"] { bottom: var(--out); }
+.sp-pv-resize[data-dir$="e"] { right: var(--out); }
+.sp-pv-resize[data-dir$="w"] { left: var(--out); }
 
 /* Printing: only the rendered pages are printed. */
 .sp-print {

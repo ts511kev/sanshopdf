@@ -8,7 +8,10 @@ import type { PreviewPrefs } from "./preview-memory";
 
 const CSS_UNITS = 96 / 72;
 const HOVER_DELAY = 250;
-const HIDE_DELAY = 300;
+/** Time a window stays after the mouse has left it and its link. */
+const HIDE_DELAY = 250;
+/** Space between a link and its window; the resize handles reach this far out (styles.css). */
+const LINK_GAP = 8;
 /** A page must stay visible this long before it is rendered (fast scrolling renders nothing). */
 const RENDER_DWELL = 80;
 const INITIAL_RANGE = 3;
@@ -204,6 +207,8 @@ async function resolveDest(doc: PDFDocumentProxy, dest: string | any[]): Promise
 
 class PreviewWindow {
   pinned = false;
+  /** The header or an edge is being held with the mouse. */
+  private held = false;
   onLeave: () => void = () => {};
   private viewer: SanshoViewer;
   private doc: PDFDocumentProxy;
@@ -244,7 +249,7 @@ class PreviewWindow {
     // its parts when they do not fit (see fitInfo).
     this.info = h("span", { class: "sp-pv-info" });
     const noDrag = (b: HTMLElement) => {
-      b.addEventListener("mousedown", (e) => e.stopPropagation());
+      b.addEventListener("pointerdown", (e) => e.stopPropagation());
       return b;
     };
     const head = h(
@@ -277,10 +282,10 @@ class PreviewWindow {
     this.el = h("div", { class: "sp-pv", role: "dialog" }, head, this.scroll);
     for (const dir of ["n", "s", "e", "w", "ne", "nw", "se", "sw"]) {
       const handle = h("div", { class: "sp-pv-resize", "data-dir": dir });
-      handle.addEventListener("mousedown", (e) => this.startResize(e, dir));
+      handle.addEventListener("pointerdown", (e) => this.startResize(e, dir));
       this.el.append(handle);
     }
-    head.addEventListener("mousedown", (e) => this.startMove(e));
+    head.addEventListener("pointerdown", (e) => this.startMove(e));
     this.el.addEventListener("mouseenter", () => this.cancelHide());
     this.el.addEventListener("mouseleave", () => {
       if (!this.pinned) this.onLeave();
@@ -307,8 +312,8 @@ class PreviewWindow {
       ? clamp(prefs.height, 160, Math.max(160, main.height - 16))
       : clamp(Math.round(main.height * 0.42), 200, 520);
     let x = anchor.left - main.left;
-    let y = anchor.bottom - main.top + 6;
-    if (y + hgt > main.height - 8) y = anchor.top - main.top - hgt - 6;
+    let y = anchor.bottom - main.top + LINK_GAP;
+    if (y + hgt > main.height - 8) y = anchor.top - main.top - hgt - LINK_GAP;
     x = clamp(x, 8, Math.max(8, main.width - w - 8));
     y = clamp(y, 8, Math.max(8, main.height - hgt - 8));
     Object.assign(this.el.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${hgt}px` });
@@ -630,10 +635,10 @@ class PreviewWindow {
   }
 
   scheduleHide() {
-    if (this.pinned) return;
+    if (this.pinned || this.held) return;
     clearTimeout(this.hideTimer);
     this.hideTimer = window.setTimeout(() => {
-      if (!this.pinned && !this.el.matches(":hover")) this.close();
+      if (!this.pinned && !this.held && !this.el.matches(":hover")) this.close();
     }, HIDE_DELAY);
   }
 
@@ -651,13 +656,21 @@ class PreviewWindow {
     this.onClose();
   }
 
-  private drag(e: MouseEvent, onMove: (dx: number, dy: number) => void, onEnd?: () => void) {
-    if (e.button !== 0) return;
-    e.preventDefault();
+  /**
+   * Follow the pointer from a press on the header or an edge until it is released. The
+   * pressed element captures the pointer, so nothing it passes over reacts meanwhile.
+   */
+  private drag(e: PointerEvent, onMove: (dx: number, dy: number) => void, onEnd?: () => void) {
+    if (e.button !== 0 || this.held) return;
+    const grip = e.currentTarget as HTMLElement;
     const sx = e.clientX;
     const sy = e.clientY;
     let moved = false;
-    const move = (m: MouseEvent) => {
+    this.held = true;
+    this.cancelHide();
+    grip.setPointerCapture(e.pointerId);
+    const move = (m: PointerEvent) => {
+      if (m.pointerId !== e.pointerId) return;
       const dx = m.clientX - sx;
       const dy = m.clientY - sy;
       if (!moved && Math.abs(dx) + Math.abs(dy) < 3) return;
@@ -667,19 +680,22 @@ class PreviewWindow {
       }
       onMove(dx, dy);
     };
-    const up = () => {
-      window.removeEventListener("mousemove", move);
-      window.removeEventListener("mouseup", up);
+    // Also ends the drag when the browser takes the pointer away (lost capture).
+    const end = (m: PointerEvent) => {
+      if (m.pointerId !== e.pointerId) return;
+      grip.removeEventListener("pointermove", move);
+      grip.removeEventListener("lostpointercapture", end);
+      this.held = false;
       if (moved) {
         this.renderVisible();
         onEnd?.();
       }
     };
-    window.addEventListener("mousemove", move);
-    window.addEventListener("mouseup", up);
+    grip.addEventListener("pointermove", move);
+    grip.addEventListener("lostpointercapture", end);
   }
 
-  private startMove(e: MouseEvent) {
+  private startMove(e: PointerEvent) {
     const left = this.el.offsetLeft;
     const top = this.el.offsetTop;
     const main = this.viewer.main;
@@ -691,7 +707,7 @@ class PreviewWindow {
     });
   }
 
-  private startResize(e: MouseEvent, dir: string) {
+  private startResize(e: PointerEvent, dir: string) {
     const r = { l: this.el.offsetLeft, t: this.el.offsetTop, w: this.el.offsetWidth, h: this.el.offsetHeight };
     const minW = 300;
     const minH = 160;
