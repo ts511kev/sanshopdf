@@ -12,7 +12,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2b7a4b" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Chrome%20%2F%20Edge-128%2B-4285F4?logo=googlechrome&logoColor=white" alt="Chrome / Edge 128+">
   <img src="https://img.shields.io/badge/Firefox-145%2B-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox 145+">
-  <img src="https://img.shields.io/badge/VS%20Code-1.95%2B-007ACC" alt="VS Code 1.95+">
+  <a href="https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode"><img src="https://img.shields.io/badge/VS%20Code-1.95%2B-007ACC" alt="VS Code 1.95+"></a>
   <img src="https://img.shields.io/badge/LaTeX-SyncTeX-008080?logo=latex&logoColor=white" alt="LaTeX SyncTeX">
 </p>
 
@@ -20,6 +20,8 @@
   <a href="https://ts511kev.github.io/sanshopdf/"><b>ブラウザで試す</b></a>
   ·
   <a href="https://github.com/ts511kev/sanshopdf/releases/latest"><b>ダウンロード</b></a>
+  ·
+  <a href="https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode"><b>VS Code Marketplace</b></a>
   ·
   <a href="#インストール">インストール</a>
   ·
@@ -43,7 +45,7 @@
 | 単一HTML | ファイル1つをブラウザで開くだけ。インストール不要・オフライン動作 |
 | Chromium版ブラウザ拡張（Chrome / Edge） | ブラウザで開いたPDFをSanshoPDFで表示 |
 | Firefox版ブラウザ拡張 | ブラウザで開いたPDFをSanshoPDFで表示 |
-| VSCode拡張 | VSCodeでのPDF表示に対応。LaTeXのSyncTeXに対応 |
+| VSCode拡張 | VSCodeでのPDF表示に対応。LaTeXのSyncTeXに対応。[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode) で公開中 |
 
 配布物は [Releases](https://github.com/ts511kev/sanshopdf/releases) からダウンロードできる。
 
