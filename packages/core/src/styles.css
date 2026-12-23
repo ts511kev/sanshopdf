@@ -179,9 +179,16 @@
   font: inherit;
   padding: 0 6px;
 }
+/* Without the browser's up/down arrows: the page buttons are right beside the field. */
 .sp-pagenum {
   width: 48px;
   text-align: right;
+  appearance: textfield;
+}
+.sp-pagenum::-webkit-inner-spin-button,
+.sp-pagenum::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
 }
 .sp-label {
   color: var(--sp-muted);
