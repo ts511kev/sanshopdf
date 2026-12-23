@@ -10,6 +10,8 @@ export interface Features {
   print: boolean;
   annotate: boolean;
   find: boolean;
+  /** Button that turns the link previews off. */
+  previewOff: boolean;
   linkFrames: boolean;
   dark: boolean;
   help: boolean;
@@ -115,6 +117,7 @@ export const defaultFeatures: Features = {
   print: true,
   annotate: true,
   find: true,
+  previewOff: true,
   linkFrames: true,
   dark: true,
   help: true,

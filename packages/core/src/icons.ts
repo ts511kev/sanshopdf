@@ -30,6 +30,8 @@ export const icons = {
   // Dashed frame (= link frame) around two interlocking chain links. The mask cuts the
   // first link where the second passes over it, so the crossing reads on any background.
   linkFrames: svg(`<defs><mask id="sp-chain-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M10.5 12.4v-.4a3.2 3.2 0 0 1 3.2-3.2" stroke="#000" stroke-width="4" transform="translate(12 12) scale(.66) translate(-12 -12) rotate(-45 12 12)"/></mask></defs><rect x="2.5" y="2.5" width="19" height="19" rx="2" stroke-dasharray="2.6 2.4" stroke-width="1.4"/><g transform="translate(12 12) scale(.66) translate(-12 -12)" stroke-width="2.5"><g mask="url(#sp-chain-cut)"><g transform="rotate(-45 12 12)"><rect x="2" y="8.8" width="11.5" height="6.4" rx="3.2"/></g></g><g transform="rotate(-45 12 12)"><rect x="10.5" y="8.8" width="11.5" height="6.4" rx="3.2"/></g></g>`),
+  // A link with the window that opens from it, struck through; the mask keeps a gap along the stroke.
+  previewOff: svg(`<defs><mask id="sp-slash-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/><path d="M3 3 21 21" stroke="#000" stroke-width="5.4"/></mask></defs><g mask="url(#sp-slash-cut)"><path d="M3 4.5h9" stroke-width="2.2"/><rect x="6.5" y="8.5" width="15" height="12" rx="1.5"/><path d="M6.5 12.2h15"/></g><path d="M3 3 21 21"/>`),
   dark: svg(`<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5Z"/>`),
   find: svg(`<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/>`),
   help: svg(`<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17.2h.01" stroke-width="2.4"/>`),

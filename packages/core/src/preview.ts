@@ -95,6 +95,7 @@ export class PreviewManager {
   private windows = new Set<PreviewWindow>();
   private hoverTimer = 0;
   private hoverLink: HTMLAnchorElement | null = null;
+  private off = false;
 
   constructor(viewer: SanshoViewer) {
     this.viewer = viewer;
@@ -102,6 +103,13 @@ export class PreviewManager {
     c.addEventListener("mouseover", (e) => this.onOver(e));
     c.addEventListener("mouseout", (e) => this.onOut(e));
     c.addEventListener("click", () => this.closeUnpinned(), true);
+  }
+
+  /** Off: hovering a link shows nothing. Windows the user has pinned stay open. */
+  setOff(off: boolean) {
+    this.off = off;
+    this.hoverLink = null;
+    if (off) this.closeUnpinned();
   }
 
   closeAll() {
@@ -118,6 +126,7 @@ export class PreviewManager {
   }
 
   private onOver(e: MouseEvent) {
+    if (this.off) return;
     const a = this.linkFrom(e);
     if (!a || a === this.hoverLink) return;
     this.hoverLink = a;
