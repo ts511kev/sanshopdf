@@ -21,8 +21,6 @@
   ·
   <a href="https://github.com/ts511kev/sanshopdf/releases/latest"><b>ダウンロード</b></a>
   ·
-  <a href="https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode"><b>VS Code Marketplace</b></a>
-  ·
   <a href="#インストール">インストール</a>
   ·
   <a href="#機能">機能</a>
