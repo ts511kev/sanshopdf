@@ -1,5 +1,4 @@
 import { SanshoViewer, type LicenseEntry, type PreviewPrefs, type ViewLocation } from "@sanshopdf/core";
-import { installAmbient } from "./ambient";
 
 declare const __SP_LICENSES__: LicenseEntry[];
 declare function acquireVsCodeApi(): { postMessage(msg: unknown): void };
@@ -48,8 +47,6 @@ const viewer = new SanshoViewer({
   },
   onPositionRequest: (pos) => vscode.postMessage({ type: "position", ...pos }),
 });
-
-installAmbient(viewer.root, viewer["el"].zoomReset.parentElement as HTMLElement, viewer.main);
 
 window.addEventListener("message", async (e) => {
   const m = e.data;
