@@ -501,7 +501,7 @@ export class SanshoViewer {
     this.root.style.setProperty("--sp-marker", this.colors.marker);
     for (const x of ["text", "marker", "pen"] as Tool[]) el[`tool-${x}`].style.setProperty("--sp-tool-color", this.colors[x]);
 
-    el.previewOff = iconButton("previewOff", t("previewOff"), () => this.togglePreviewOff());
+    el.previewOff = iconButton("previewOff", t("previewOff"), () => this.togglePreviewOff(), "sp-btn-off");
     el.linkFrames = iconButton("linkFrames", t("linkFrames"), () => this.toggleLinkFrames());
     el.dark = iconButton("dark", t("dark"), () => this.toggleDark());
     el.find = iconButton("find", t("find"), () => this.toggleFind());

@@ -140,6 +140,11 @@
   background: var(--sp-active);
   color: var(--sp-accent);
 }
+/* Buttons that switch something off: red while it is off */
+.sp-btn-off[aria-pressed="true"] {
+  background: rgba(255, 90, 90, 0.22);
+  color: #ff7b7b;
+}
 /* Drawing tools: a bar in the drawing colour under the chosen one */
 .sp-tool {
   position: relative;
@@ -936,6 +941,17 @@
 }
 .sp-dialog-dark a {
   color: #e9a088;
+}
+/* Help: a heading per window */
+.sp-dialog-body h2 {
+  margin: 24px 0 8px;
+  padding: 3px 10px;
+  border-left: 4px solid var(--sp-accent);
+  background: var(--sp-hover);
+  font-size: 15px;
+}
+.sp-dialog-body h2:first-child {
+  margin-top: 8px;
 }
 /* Help: one row per button, "[button]  name (shortcut)  : description" */
 .sp-help-buttons {

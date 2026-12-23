@@ -68,6 +68,7 @@ const ja = {
   goToSource: "TeXファイルの該当箇所へ移動",
   copy: "コピー",
   findSelection: "選択した文字を検索",
+  helpMain: "メインウィンドウ",
   helpFile: "ファイル",
   helpOpen: "PDFを選んで開きます。画面へのドラッグ＆ドロップでも開けます",
   helpSave: "注釈を含めて、開いているPDFに書き込みます",
@@ -88,15 +89,18 @@ const ja = {
   helpViewMore: `
 <li>Ctrl+マウスホイールで拡大・縮小します</li>
 <li>ホイールボタンを押したままドラッグすると、表示位置を動かせます</li>
-<li>Home / End で最初・最後のページに移動します</li>`,
-  helpPreview: "リンクのプレビュー",
+<li>Home / End で最初・最後のページに移動します</li>
+<li>文書内のリンクにマウスを乗せると、リンク先がプレビュー小窓で表示されます</li>`,
+  helpPreview: "プレビュー小窓",
   helpPreviewOff: "リンクにマウスを乗せても小窓を出さないようにします。もう一度押すと元に戻ります",
-  helpJump: "小窓で見ている場所へ、本文を移動します",
+  helpPreviewZoomReset: "ページの幅を小窓に合わせます",
+  helpJump: "小窓で見ている場所へ、メインウィンドウを移動します",
   helpNewTab: "小窓で見ている場所を、別のタブで開きます",
   helpNewWindow: "小窓で見ている場所を、別のウィンドウで開きます",
+  helpClose: "小窓を閉じます。動かした小窓だけに出ます",
   helpPreviewMore: `
-<li>文書内のリンクにマウスを乗せると、リンク先が小窓で表示されます</li>
-<li>小窓は上部のドラッグで移動、端のドラッグで大きさを変更できます。動かすと×ボタンで閉じるまで残ります</li>`,
+<li>上部のドラッグで移動、端のドラッグで大きさを変更できます。動かすと、閉じるまで残ります</li>
+<li>Ctrl+マウスホイールで拡大・縮小します</li>`,
   helpNotes: "注釈",
   helpSelect: "文字や注釈を選びます",
   helpText: "クリックした場所に文字を書き込みます",
@@ -179,6 +183,7 @@ const en: Dict = {
   goToSource: "Go to location in TeX file",
   copy: "Copy",
   findSelection: "Find selected text",
+  helpMain: "Main window",
   helpFile: "File",
   helpOpen: "Choose a PDF to open. You can also drag one onto the window",
   helpSave: "Write to the open PDF, annotations included",
@@ -199,15 +204,18 @@ const en: Dict = {
   helpViewMore: `
 <li>Ctrl+mouse wheel zooms</li>
 <li>Hold the wheel button and drag to pan</li>
-<li>Home / End go to the first / last page</li>`,
-  helpPreview: "Link preview",
+<li>Home / End go to the first / last page</li>
+<li>Hover a link within the document to see its target in a preview window</li>`,
+  helpPreview: "Preview window",
   helpPreviewOff: "Show no window when the mouse is over a link. Press again to turn previews back on",
-  helpJump: "Move the document to the place shown in the preview",
+  helpPreviewZoomReset: "Fit the page width to the preview window",
+  helpJump: "Move the main window to the place shown in the preview",
   helpNewTab: "Open the place shown in the preview in a new tab",
   helpNewWindow: "Open the place shown in the preview in a new window",
+  helpClose: "Close the preview window. Shown once the window has been moved",
   helpPreviewMore: `
-<li>Hover a link within the document to see its target in a small window</li>
-<li>Drag the top of the window to move it and its edges to resize it. Once moved, it stays until you close it with ×</li>`,
+<li>Drag the top of the window to move it and its edges to resize it. Once moved, it stays until you close it</li>
+<li>Ctrl+mouse wheel zooms</li>`,
   helpNotes: "Annotations",
   helpSelect: "Select text and annotations",
   helpText: "Write text where you click",
