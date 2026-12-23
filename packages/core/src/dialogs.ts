@@ -30,7 +30,15 @@ interface HelpButton {
   feature?: keyof Features;
 }
 
-const HELP: { title: I18nKey; feature?: keyof Features; buttons: HelpButton[]; more?: I18nKey }[] = [
+interface HelpSection {
+  /** Heading below the window's own; the preview window needs none. */
+  title?: I18nKey;
+  feature?: keyof Features;
+  buttons: HelpButton[];
+  more?: I18nKey;
+}
+
+const MAIN_HELP: HelpSection[] = [
   {
     title: "helpFile",
     buttons: [
@@ -51,21 +59,12 @@ const HELP: { title: I18nKey; feature?: keyof Features; buttons: HelpButton[]; m
       { icon: "zoomOut", name: "zoomOut", desc: "helpZoomOut", keys: "Ctrl+-" },
       { icon: "zoomIn", name: "zoomIn", desc: "helpZoomIn", keys: "Ctrl++" },
       { icon: "zoomReset", name: "zoomReset", desc: "helpZoomReset", keys: "Ctrl+0" },
+      { icon: "previewOff", name: "previewOff", desc: "helpPreviewOff", feature: "previewOff" },
       { icon: "linkFrames", name: "linkFrames", desc: "helpLinkFrames", feature: "linkFrames" },
       { icon: "dark", name: "dark", desc: "helpDark", feature: "dark" },
       { icon: "find", name: "find", desc: "helpFind", keys: "Ctrl+F", feature: "find" },
     ],
     more: "helpViewMore",
-  },
-  {
-    title: "helpPreview",
-    buttons: [
-      { icon: "previewOff", name: "previewOff", desc: "helpPreviewOff", feature: "previewOff" },
-      { icon: "jump", name: "jump", desc: "helpJump" },
-      { icon: "newTab", name: "newTab", desc: "helpNewTab", feature: "previewNewTab" },
-      { icon: "newWindow", name: "newWindow", desc: "helpNewWindow", feature: "previewNewWindow" },
-    ],
-    more: "helpPreviewMore",
   },
   {
     title: "helpNotes",
@@ -80,14 +79,31 @@ const HELP: { title: I18nKey; feature?: keyof Features; buttons: HelpButton[]; m
   },
 ];
 
+const PREVIEW_HELP: HelpSection[] = [
+  {
+    buttons: [
+      { icon: "pageUp", name: "prevPage", desc: "helpPrevPage" },
+      { icon: "pageDown", name: "nextPage", desc: "helpNextPage" },
+      { icon: "zoomOut", name: "zoomOut", desc: "helpZoomOut" },
+      { icon: "zoomIn", name: "zoomIn", desc: "helpZoomIn" },
+      { icon: "zoomReset", name: "zoomReset", desc: "helpPreviewZoomReset" },
+      { icon: "jump", name: "jump", desc: "helpJump" },
+      { icon: "newTab", name: "newTab", desc: "helpNewTab", feature: "previewNewTab" },
+      { icon: "newWindow", name: "newWindow", desc: "helpNewWindow", feature: "previewNewWindow" },
+      { icon: "close", name: "close", desc: "helpClose" },
+    ],
+    more: "helpPreviewMore",
+  },
+];
+
 /** "[button]  name  (shortcut)  : what it does" for every button, then the other operations. */
-function helpSections(t: T, features: Features) {
+function helpSections(t: T, features: Features, sections: HelpSection[]) {
   const has = (x: { feature?: keyof Features }) => !x.feature || features[x.feature];
   const out: Node[] = [];
-  for (const section of HELP.filter(has)) {
+  for (const section of sections.filter(has)) {
     const buttons = section.buttons.filter(has);
     if (!buttons.length && !section.more) continue;
-    out.push(h("h3", {}, t(section.title)));
+    if (section.title) out.push(h("h3", {}, t(section.title)));
     const rows = buttons.map((b) =>
       h(
         "div",
@@ -111,7 +127,15 @@ export function showHelp(
   extra: ("helpSyncTex" | "helpFileUrl")[],
   licenses?: LicenseEntry[],
 ) {
-  const body = h("div", {}, ...helpSections(t, features), h("div", { html: extra.map((k) => t(k)).join("") }));
+  const body = h(
+    "div",
+    {},
+    h("h2", {}, t("helpMain")),
+    ...helpSections(t, features, MAIN_HELP),
+    h("div", { html: extra.map((k) => t(k)).join("") }),
+    h("h2", {}, t("helpPreview")),
+    ...helpSections(t, features, PREVIEW_HELP),
+  );
   const foot = h("div", { class: "sp-help-foot" });
   if (licenses) {
     const link = h("button", { type: "button", class: "sp-linkbtn" }, t("modules"));

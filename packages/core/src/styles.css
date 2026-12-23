@@ -942,6 +942,17 @@
 .sp-dialog-dark a {
   color: #e9a088;
 }
+/* Help: a heading per window */
+.sp-dialog-body h2 {
+  margin: 24px 0 8px;
+  padding: 3px 10px;
+  border-left: 4px solid var(--sp-accent);
+  background: var(--sp-hover);
+  font-size: 15px;
+}
+.sp-dialog-body h2:first-child {
+  margin-top: 8px;
+}
 /* Help: one row per button, "[button]  name (shortcut)  : description" */
 .sp-help-buttons {
   display: grid;
