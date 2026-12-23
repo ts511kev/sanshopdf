@@ -501,12 +501,14 @@ export class SanshoViewer {
     this.root.style.setProperty("--sp-marker", this.colors.marker);
     for (const x of ["text", "marker", "pen"] as Tool[]) el[`tool-${x}`].style.setProperty("--sp-tool-color", this.colors[x]);
 
+    el.previewOff = iconButton("previewOff", t("previewOff"), () => this.togglePreviewOff());
     el.linkFrames = iconButton("linkFrames", t("linkFrames"), () => this.toggleLinkFrames());
     el.dark = iconButton("dark", t("dark"), () => this.toggleDark());
     el.find = iconButton("find", t("find"), () => this.toggleFind());
     el.help = iconButton("help", t("help"), () =>
       showHelp(this.root, t, this.opts.extraHelpKeys ?? [], f.modules ? (this.opts.licenses ?? []) : undefined),
     );
+    setPressed(el.previewOff, false);
     setPressed(el.linkFrames, false);
     setPressed(el.dark, false);
 
@@ -514,6 +516,7 @@ export class SanshoViewer {
     const fileGroup = [...show(f.open, el.open), ...show(f.save, el.save, el.saveAs), ...show(f.print, el.print)];
     const toolGroup = f.annotate ? [...tools.map((x) => el[`tool-${x}`]), el.color] : [];
     const viewGroup = [
+      ...show(f.previewOff, el.previewOff),
       ...show(f.linkFrames, el.linkFrames),
       ...show(f.dark, el.dark),
       ...show(f.find, el.find),
@@ -660,6 +663,13 @@ export class SanshoViewer {
   toggleDark(force?: boolean) {
     const on = this.root.classList.toggle("sp-dark", force);
     setPressed(this.el.dark, on);
+  }
+
+  /** Turn the link previews off, or back on. */
+  togglePreviewOff(force?: boolean) {
+    const off = force ?? this.el.previewOff.getAttribute("aria-pressed") !== "true";
+    setPressed(this.el.previewOff, off);
+    this.preview.setOff(off);
   }
 
   toggleLinkFrames(force?: boolean) {
