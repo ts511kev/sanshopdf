@@ -21,8 +21,8 @@ export const icons = {
   zoomReset: magnifier(`<ellipse cx="10.5" cy="10.5" rx="2" ry="3"/>`),
   select: svg(`<path d="M5 3.5 18.5 12l-6 1.5L10 19.5Z"/>`),
   text: svg(`<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M8 8h8M12 8v9"/>`),
-  // Two arrows chasing each other round a circle (reloading).
-  reload: svg(`<path d="M19.5 9A8 8 0 0 0 5 7.5"/><path d="M5 3.5v4h4"/><path d="M4.5 15a8 8 0 0 0 14.5 1.5"/><path d="M19 20.5v-4h-4"/>`),
+  // Two arrows chasing each other clockwise round a circle (reloading; spins clockwise).
+  reload: svg(`<path d="M4.5 9A8 8 0 0 1 19 7.5"/><path d="M19 3.5v4h-4"/><path d="M19.5 15a8 8 0 0 1-14.5 1.5"/><path d="M5 20.5v-4h4"/>`),
   // Highlighter (cap seam, tapering neck, chisel tip) over the band it leaves, drawn in the
   // marker's current colour.
   marker: svg(`<rect x="2" y="19" width="12.5" height="3" rx="1" fill="var(--sp-marker, #ffd400)" stroke="none"/><g transform="translate(-1.6 1.4) rotate(45 12 12)"><rect x="8.5" y="2.5" width="7" height="9" rx="1.5"/><path d="M8.5 6.2h7"/><path d="M8.5 11.5h7l-1.3 2.6h-4.4Z"/><path d="M9.8 14.1h4.4v2l-4.4 1.3Z" fill="currentColor"/></g>`),
