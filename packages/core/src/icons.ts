@@ -8,7 +8,7 @@ const magnifier = (inner: string) =>
 
 export const icons = {
   sidebar: svg(`<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M5.5 8h1.5M5.5 11h1.5M5.5 14h1.5"/>`),
-  open: svg(`<path d="M3 7.5V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9.5a2 2 0 0 0-2-2h-7l-2-2.5H5a2 2 0 0 0-2 2.5Z"/>`),
+  open: svg(`<path d="M3 18.8V6a1.8 1.8 0 0 1 1.8-1.8h4L11 6.8h6.7a1.8 1.8 0 0 1 1.8 1.8V11"/><path d="M3 18.8 5.7 12a1.6 1.6 0 0 1 1.5-1h13.3a1 1 0 0 1 .95 1.35l-2.4 6.6a1.6 1.6 0 0 1-1.5 1.05H4a1 1 0 0 1-1-1.2Z"/>`),
   save: svg(`<path d="M5 3.5h11.5L20.5 7.5V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5Z"/><path d="M7.5 3.5v5h8v-5"/><rect x="7" y="13" width="10" height="7.5" rx="0.5"/>`),
   saveAs: svg(`<path d="M4.5 3h10L18 6.5V18a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 3 18V4.5A1.5 1.5 0 0 1 4.5 3Z"/><path d="M6.5 3v4.5h7V3"/><rect x="6" y="11.5" width="9" height="8" rx="0.5"/><path d="m13.2 22.2.7-3.4 6-6a1.75 1.75 0 0 1 2.5 2.5l-6 6Z" fill="var(--sp-bar-bg, var(--sp-bg-raised))"/>`),
   print: svg(`<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="1.5"/><rect x="7" y="14" width="10" height="6.5"/><path d="M17 12h.01"/>`),
