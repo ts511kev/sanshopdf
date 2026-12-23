@@ -8,9 +8,8 @@ import type { PreviewPrefs } from "./preview-memory";
 
 const CSS_UNITS = 96 / 72;
 const HOVER_DELAY = 250;
-const HIDE_DELAY = 300;
-/** Grace after leaving the window itself, so that overshooting its edge does not close it. */
-const LEAVE_DELAY = 500;
+/** Time a window stays after the mouse has left it and its link. */
+const HIDE_DELAY = 250;
 /** Space between a link and its window; the resize handles reach this far out (styles.css). */
 const LINK_GAP = 8;
 /** A page must stay visible this long before it is rendered (fast scrolling renders nothing). */
@@ -146,7 +145,7 @@ export class PreviewManager {
     for (const w of this.windows) if (!w.pinned) w.close();
     const w = new PreviewWindow(this.viewer, doc, target, a.getBoundingClientRect(), () => this.windows.delete(w));
     w.onLeave = () => {
-      if (this.hoverLink !== a) w.scheduleHide(LEAVE_DELAY);
+      if (this.hoverLink !== a) w.scheduleHide();
     };
     this.windows.add(w);
   }
@@ -635,12 +634,12 @@ class PreviewWindow {
     this.cancelHide();
   }
 
-  scheduleHide(delay = HIDE_DELAY) {
+  scheduleHide() {
     if (this.pinned || this.held) return;
     clearTimeout(this.hideTimer);
     this.hideTimer = window.setTimeout(() => {
       if (!this.pinned && !this.held && !this.el.matches(":hover")) this.close();
-    }, delay);
+    }, HIDE_DELAY);
   }
 
   cancelHide() {
