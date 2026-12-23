@@ -140,6 +140,11 @@
   background: var(--sp-active);
   color: var(--sp-accent);
 }
+/* Buttons that switch something off: red while it is off */
+.sp-btn-off[aria-pressed="true"] {
+  background: rgba(255, 90, 90, 0.22);
+  color: #ff7b7b;
+}
 /* Drawing tools: a bar in the drawing colour under the chosen one */
 .sp-tool {
   position: relative;
