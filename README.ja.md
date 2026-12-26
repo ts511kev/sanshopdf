@@ -118,6 +118,8 @@ ChromeでもEdgeでも、まず Releases の `SanshoPDF-chromium-<版>.zip` を�
 
 使い方は Chromium版と同じ。ただし Firefoxでは拡張機能がパソコン内のファイルを読めないため、パソコン内のPDF（`file://`）は Firefox標準のビューアで開く。SanshoPDFで読みたいときは、SanshoPDFの「開く」ボタンを使うか、ファイルをビューアにドラッグする。
 
+注釈を付けたPDFは「名前を付けて保存」で保存する。初めて保存するときに、ダウンロードの許可を求められる。許可すると、保存先とファイル名を選ぶ画面が出る。Firefoxでは開いているファイルに直接書き込めないため、上書きするときは、この画面で元のファイルを選ぶ。
+
 ### VSCode拡張のインストール
 
 [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode) からインストールする。VS Codeの拡張機能ビューで「SanshoPDF」を検索してもよい。

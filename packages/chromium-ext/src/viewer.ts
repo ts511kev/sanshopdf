@@ -1,4 +1,5 @@
 import { SanshoViewer, type LicenseEntry } from "@sanshopdf/core";
+import { firefoxFiles } from "./firefox-files";
 import { ext, getMode, IS_FIREFOX, pathFromViewerUrl, viewerUrl } from "./shared";
 
 declare const __SP_LICENSES__: LicenseEntry[];
@@ -17,6 +18,7 @@ const viewer = new SanshoViewer({
     iccUrl: res("iccs/"),
   },
   licenses: __SP_LICENSES__,
+  files: IS_FIREFOX ? firefoxFiles : undefined,
   extraHelpKeys: ["helpFileUrl"],
   // A PDF with an address is loaded from it below; otherwise reopen the one from before a reload.
   // "#new" asks for a blank viewer (the popup's open-blank menu).
