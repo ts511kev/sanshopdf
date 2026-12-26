@@ -102,6 +102,7 @@ const ja = {
   helpClose: "固定した小窓を閉じます",
   helpPreviewMore: `
 <li>上部のドラッグで移動、端のドラッグで大きさを変更できます。このときも小窓は固定されます</li>
+<li>小窓の中のリンクにマウスを乗せると、そのリンク先が次の小窓で表示されます。クリックすると、メインウィンドウがリンク先に移動します</li>
 <li>Ctrl+マウスホイールで拡大・縮小します</li>`,
   helpNotes: "注釈",
   helpSelect: "文字や注釈を選びます",
@@ -219,6 +220,7 @@ const en: Dict = {
   helpClose: "Close a window that was kept open",
   helpPreviewMore: `
 <li>Drag the top of the window to move it and its edges to resize it. This keeps it open, too</li>
+<li>Hover a link in the window to see its target in another window. Click it to go there in the main window</li>
 <li>Ctrl+mouse wheel zooms</li>`,
   helpNotes: "Annotations",
   helpSelect: "Select text and annotations",
