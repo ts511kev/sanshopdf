@@ -36,6 +36,7 @@ export const icons = {
   find: svg(`<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/>`),
   help: svg(`<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17.2h.01" stroke-width="2.4"/>`),
   modules: svg(`<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>`),
+  pin: svg(`<path d="M8 3.5h8"/><path d="M9.3 3.5v6.3L6.5 13v2h11v-2l-2.8-3.2V3.5"/><path d="M12 15v6"/>`),
   close: svg(`<path d="M6 6l12 12M18 6 6 18"/>`),
   newTab: svg(`<rect x="2.5" y="5.5" width="8.5" height="13" rx="1"/><path d="M2.5 9.5H11"/><rect x="13" y="5.5" width="8.5" height="13" rx="1" stroke-width="2.6"/><path d="M13 9.5h8.5" stroke-width="2.2"/>`),
   newWindow: svg(`<rect x="2.5" y="3.5" width="12" height="10" rx="1"/><rect x="9.5" y="10.5" width="12" height="10" rx="1" stroke-width="2.6" fill="var(--sp-bar-bg, var(--sp-bg-raised))"/>`),

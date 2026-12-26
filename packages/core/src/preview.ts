@@ -284,7 +284,10 @@ class PreviewWindow {
         noDrag(iconButton("jump", t("jump"), () => this.jump())),
         f.previewNewTab ? noDrag(iconButton("newTab", t("newTab"), () => this.openElsewhere("tab"), "sp-btn-open")) : null,
         f.previewNewWindow ? noDrag(iconButton("newWindow", t("newWindow"), () => this.openElsewhere("window"), "sp-btn-open")) : null,
-        noDrag(iconButton("close", t("close"), () => this.close(), "sp-pv-close")),
+        // One place for two buttons: the pin until the window is pinned, then the close
+        // button. The second click of a double click on the pin must not close the window.
+        noDrag(iconButton("pin", t("pin"), () => this.pin(), "sp-pv-pin")),
+        noDrag(iconButton("close", t("close"), (e) => e.detail < 2 && this.close(), "sp-pv-close")),
       )),
     );
     this.pagesEl = h("div", { class: "sp-pv-pages" });
@@ -637,6 +640,7 @@ class PreviewWindow {
     this.viewer.openView(target, await this.location());
   }
 
+  /** Keep the window open until it is closed by hand. Moving or resizing it does this too. */
   pin() {
     this.pinned = true;
     this.el.classList.add("sp-pinned");

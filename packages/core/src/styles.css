@@ -733,11 +733,9 @@
   min-width: 40px;
   text-align: center;
 }
-.sp-pv-close {
-  visibility: hidden;
-}
-.sp-pv.sp-pinned .sp-pv-close {
-  visibility: visible;
+.sp-pv:not(.sp-pinned) .sp-pv-close,
+.sp-pv.sp-pinned .sp-pv-pin {
+  display: none;
 }
 .sp-pv-scroll {
   position: relative;

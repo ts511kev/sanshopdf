@@ -90,6 +90,7 @@ const PREVIEW_HELP: HelpSection[] = [
       { icon: "jump", name: "jump", desc: "helpJump" },
       { icon: "newTab", name: "newTab", desc: "helpNewTab", feature: "previewNewTab" },
       { icon: "newWindow", name: "newWindow", desc: "helpNewWindow", feature: "previewNewWindow" },
+      { icon: "pin", name: "pin", desc: "helpPin" },
       { icon: "close", name: "close", desc: "helpClose" },
     ],
     more: "helpPreviewMore",
