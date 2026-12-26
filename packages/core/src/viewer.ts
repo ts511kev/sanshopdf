@@ -103,7 +103,7 @@ export class SanshoViewer {
   /** Set once a document has been opened (the remembered position applies to the first). */
   private opened = false;
   /** Whether this view's position is the one to start from the next time (see `open`). */
-  private keepsPosition = false;
+  private keepsPosition = true;
   private positionTimer = 0;
   /** False from the moment a document replaces another until its position is set. */
   private placed = false;
@@ -336,6 +336,7 @@ export class SanshoViewer {
       else if (location.scale) this.pdfViewer.currentScale = location.scale;
       else this.pdfViewer.currentScaleValue = DEFAULT_SCALE;
       this.goTo(location);
+      this.settle(doc, location);
     } else {
       this.pdfViewer.currentScaleValue = DEFAULT_SCALE;
     }
