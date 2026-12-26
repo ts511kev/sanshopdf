@@ -23,6 +23,7 @@ import {
   type DocumentSource,
   type Features,
   type FileAdapter,
+  type Spread,
   type ViewLocation,
   type ViewerOptions,
 } from "./types";
@@ -70,6 +71,9 @@ const DEFAULT_COLORS: Record<Tool, string> = {
   marker: "#ffff98",
   pen: "#e0321f",
 };
+
+/** Page layouts in the order the button goes through them; the index is pdf.js's SpreadMode. */
+const SPREADS: Spread[] = ["single", "pairs", "cover"];
 
 const DEFAULT_SCALE = "auto";
 const ZOOM_PRESETS = [50, 75, 100, 125, 150, 200, 300, 400];
@@ -322,6 +326,7 @@ export class SanshoViewer {
 
     await pagesInit;
     if (this.pdfDocument !== doc) return;
+    this.setSpread(location?.spread ?? "single");
     void this.currentPageDrawn(3000).then(() => {
       if (this.pdfDocument === doc) this.showLoading(false);
     });
@@ -440,11 +445,12 @@ export class SanshoViewer {
     if (!this.pdfDocument) return null;
     const pageNumber = this.pdfViewer.currentPageNumber;
     const view = this.pdfViewer.getPageView(pageNumber - 1);
-    if (!view?.viewport) return { page: pageNumber, scale: this.pdfViewer.currentScale };
+    const spread = this.spread === "single" ? undefined : this.spread;
+    if (!view?.viewport) return { page: pageNumber, scale: this.pdfViewer.currentScale, spread };
     const rect = view.div.getBoundingClientRect();
     const crect = this.container.getBoundingClientRect();
     const [left, top] = view.viewport.convertToPdfPoint(crect.left - rect.left, crect.top - rect.top);
-    return { page: pageNumber, left, top, scale: this.pdfViewer.currentScale };
+    return { page: pageNumber, left, top, scale: this.pdfViewer.currentScale, spread };
   }
 
   goTo(loc: ViewLocation) {
@@ -520,6 +526,8 @@ export class SanshoViewer {
     el.zoomIn = iconButton("zoomIn", t("zoomIn"), () => this.zoom(1));
     el.zoomReset = iconButton("zoomReset", t("zoomReset"), () => this.resetZoom());
 
+    el.spread = iconButton("spread", t("spread"), () => this.nextSpread());
+
     const tools: Tool[] = ["select", "text", "marker", "pen"];
     for (const tool of tools) el[`tool-${tool}`] = iconButton(tool, t(tool), () => this.setTool(tool), "sp-tool");
     el.color = h("input", {
@@ -541,6 +549,7 @@ export class SanshoViewer {
     el.help = iconButton("help", t("help"), () =>
       showHelp(this.root, t, f, this.opts.extraHelpKeys ?? [], f.modules ? (this.opts.licenses ?? []) : undefined),
     );
+    setPressed(el.spread, false);
     setPressed(el.previewOff, false);
     setPressed(el.linkFrames, false);
     setPressed(el.dark, false);
@@ -562,6 +571,7 @@ export class SanshoViewer {
       [el.back, el.forward],
       [el.prevPage, el.pageInput, el.pageCount, el.nextPage],
       [el.zoomOut, el.zoomLabel, el.zoomIn, el.zoomReset],
+      [el.spread],
       toolGroup,
     ].filter((g) => g.length);
     const bar = h("div", { class: "sp-toolbar", role: "toolbar" });
@@ -691,6 +701,27 @@ export class SanshoViewer {
 
   resetZoom() {
     if (this.pdfDocument) this.pdfViewer.currentScaleValue = DEFAULT_SCALE;
+  }
+
+  get spread(): Spread {
+    return SPREADS[this.pdfViewer.spreadMode] ?? "single";
+  }
+
+  private setSpread(spread: Spread) {
+    this.pdfViewer.spreadMode = SPREADS.indexOf(spread);
+    this.el.spread.innerHTML = spread === "cover" ? icons.spreadCover : icons.spread;
+    setPressed(this.el.spread, spread !== "single");
+  }
+
+  /** One page, two side by side, two with the first page alone, and round again. */
+  private nextSpread() {
+    if (!this.pdfDocument) return;
+    const at = this.currentLocation();
+    this.setSpread(SPREADS[(SPREADS.indexOf(this.spread) + 1) % SPREADS.length]);
+    // Two pages are there to be seen together: leave a fixed zoom that is too large for that.
+    if (this.spread !== "single" && this.container.scrollWidth > this.container.clientWidth) this.resetZoom();
+    // pdf.js goes to the top of the page; stay at the same height on it.
+    if (at) this.goTo({ page: at.page, top: at.top });
   }
 
   toggleDark(force?: boolean) {
@@ -865,7 +896,7 @@ export class SanshoViewer {
       this.main.append(el);
     }
     el?.classList.toggle("sp-hidden", !on);
-    const needDoc = ["save", "saveAs", "print", "back", "forward", "prevPage", "nextPage", "zoomIn", "zoomOut", "zoomReset", "zoomLabel"];
+    const needDoc = ["save", "saveAs", "print", "back", "forward", "prevPage", "nextPage", "zoomIn", "zoomOut", "zoomReset", "zoomLabel", "spread"];
     for (const k of needDoc) (this.el[k] as HTMLButtonElement).disabled = on;
   }
 

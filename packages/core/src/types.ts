@@ -49,7 +49,12 @@ export interface ViewLocation {
   scale?: number;
   /** Zoom as the zoom menu names it ("auto", "page-width", or a number), if known. */
   scaleValue?: string;
+  /** How the pages are laid out (absent: "single"). */
+  spread?: Spread;
 }
+
+/** One page after another, two side by side, or the same with the first page on its own. */
+export type Spread = "single" | "pairs" | "cover";
 
 export interface DocumentSource {
   data: Uint8Array;

@@ -357,6 +357,15 @@
 .sp-root .pdfViewer.removePageBorders .page {
   margin: 16px auto;
 }
+.sp-root .pdfViewer .spread {
+  margin-inline: 0;
+}
+.sp-root .pdfViewer .spread .page {
+  margin: 16px 4px 0;
+}
+.sp-root .pdfViewer .spread:last-child .page {
+  margin-bottom: 16px;
+}
 /* Page-shaped placeholders while a document loads */
 .sp-skeleton {
   position: absolute;

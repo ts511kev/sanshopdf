@@ -6,6 +6,8 @@ const svg = (body: string, extra = "") =>
 const magnifier = (inner: string) =>
   svg(`<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/>${inner}`);
 
+const BOOK = `<path d="M12 6.6C10 5.1 7 4.5 3 4.8v13c4-.3 7 .2 9 1.7 2-1.5 5-2 9-1.7v-13c-4-.3-7 .3-9 1.8Z"/><path d="M12 6.6v12.9"/>`;
+
 export const icons = {
   sidebar: svg(`<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M5.5 8h1.5M5.5 11h1.5M5.5 14h1.5"/>`),
   open: svg(`<path d="M3 18.8V6a1.8 1.8 0 0 1 1.8-1.8h4L11 6.8h6.7a1.8 1.8 0 0 1 1.8 1.8V11"/><path d="M3 18.8 5.7 12a1.6 1.6 0 0 1 1.5-1h13.3a1 1 0 0 1 .95 1.35l-2.4 6.6a1.6 1.6 0 0 1-1.5 1.05H4a1 1 0 0 1-1-1.2Z"/>`),
@@ -19,6 +21,9 @@ export const icons = {
   zoomIn: magnifier(`<path d="M10.5 7.5v6M7.5 10.5h6"/>`),
   zoomOut: magnifier(`<path d="M7.5 10.5h6"/>`),
   zoomReset: magnifier(`<ellipse cx="10.5" cy="10.5" rx="2" ry="3"/>`),
+  // An open book; with a "1" on its right page when the first page stands alone.
+  spread: svg(BOOK),
+  spreadCover: svg(`${BOOK}<path d="m15.4 11 1.5-1.1v5"/>`),
   select: svg(`<path d="M5 3.5 18.5 12l-6 1.5L10 19.5Z"/>`),
   text: svg(`<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M8 8h8M12 8v9"/>`),
   // Two arrows chasing each other clockwise round a circle (reloading; spins clockwise).

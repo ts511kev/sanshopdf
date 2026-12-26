@@ -9,6 +9,8 @@ interface Location {
   left?: number;
   top?: number;
   scale?: number;
+  scaleValue?: string;
+  spread?: string;
 }
 
 /** Zoom and size of the reference preview and the reader's position, per document fingerprint (see core preview-memory). */
