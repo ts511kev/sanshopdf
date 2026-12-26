@@ -87,6 +87,9 @@
   border-radius: 1px;
   background: var(--sp-border);
 }
+.sp-toolbar > .sp-sep {
+  margin-inline: 5px;
+}
 .sp-spacer {
   flex: 1;
   display: flex;
@@ -356,6 +359,15 @@
 }
 .sp-root .pdfViewer.removePageBorders .page {
   margin: 16px auto;
+}
+.sp-root .pdfViewer .spread {
+  margin-inline: 0;
+}
+.sp-root .pdfViewer .spread .page {
+  margin: 16px 4px 0;
+}
+.sp-root .pdfViewer .spread:last-child .page {
+  margin-bottom: 16px;
 }
 /* Page-shaped placeholders while a document loads */
 .sp-skeleton {
@@ -733,11 +745,9 @@
   min-width: 40px;
   text-align: center;
 }
-.sp-pv-close {
-  visibility: hidden;
-}
-.sp-pv.sp-pinned .sp-pv-close {
-  visibility: visible;
+.sp-pv:not(.sp-pinned) .sp-pv-close,
+.sp-pv.sp-pinned .sp-pv-pin {
+  display: none;
 }
 .sp-pv-scroll {
   position: relative;
@@ -760,6 +770,18 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+.sp-pv-link {
+  position: absolute;
+}
+.sp-pv-link:hover {
+  background: rgb(255 255 0 / 0.2);
+}
+.sp-links .sp-pv-link {
+  outline: 1.5px solid var(--sp-link-external);
+}
+.sp-links .sp-pv-link[href^="#"] {
+  outline-color: var(--sp-link-internal);
 }
 /* Flattened isosceles triangle on the window's left edge; the apex marks the target. */
 .sp-pv-target {

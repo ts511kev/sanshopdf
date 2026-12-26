@@ -49,7 +49,14 @@ export interface ViewLocation {
   scale?: number;
   /** Zoom as the zoom menu names it ("auto", "page-width", or a number), if known. */
   scaleValue?: string;
+  /** How the pages are laid out (absent: "single"). */
+  spread?: Spread;
+  /** Degrees the pages are turned clockwise (absent: 0). */
+  rotation?: number;
 }
+
+/** One page after another, two side by side, or the same with the first page on its own. */
+export type Spread = "single" | "pairs" | "cover";
 
 export interface DocumentSource {
   data: Uint8Array;
@@ -102,8 +109,8 @@ export interface ViewerOptions {
   /** Reopen the remembered document when the viewer starts (default true). */
   restoreOnStart?: boolean;
   /**
-   * Where the reference preview keeps its zoom and size per document. Defaults to
-   * localStorage, shared by pages of the same origin.
+   * Where the preview's zoom and size and the reader's position are kept per document.
+   * Defaults to localStorage, shared by pages of the same origin.
    */
   previewMemory?: PreviewMemory;
   /** Called when the document changes (opened, reloaded, saved). */

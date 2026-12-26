@@ -1,8 +1,8 @@
 // Link target preview windows.
-import type { PDFDocumentProxy } from "pdfjs-dist";
+import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import { enableAutoscroll } from "./autoscroll";
 import { h, iconButton, clamp } from "./dom";
-import { getPageSizes, type PageSize } from "./page-sizes";
+import { getPageSizes, turnedSize, turnedViewport, type PageSize } from "./page-sizes";
 import type { SanshoViewer } from "./viewer";
 import type { DestLabel, ViewLocation } from "./types";
 import type { PreviewPrefs } from "./preview-memory";
@@ -100,10 +100,8 @@ export class PreviewManager {
 
   constructor(viewer: SanshoViewer) {
     this.viewer = viewer;
-    const c = viewer.container;
-    c.addEventListener("mouseover", (e) => this.onOver(e));
-    c.addEventListener("mouseout", (e) => this.onOut(e));
-    c.addEventListener("click", () => this.closeUnpinned(), true);
+    this.watchLinks(viewer.container);
+    viewer.container.addEventListener("click", () => this.closeUnpinned(), true);
   }
 
   /** Off: hovering a link shows nothing. Windows the user has pinned stay open. */
@@ -113,52 +111,99 @@ export class PreviewManager {
     if (off) this.closeUnpinned();
   }
 
-  closeAll() {
-    for (const w of this.windows) w.close();
+  /** The reader turned the pages: turn those in the windows that stay open as well. */
+  turned() {
+    this.closeUnpinned();
+    for (const w of this.windows) void w.turn();
   }
 
-  private closeUnpinned() {
+  closeAll() {
+    for (const w of [...this.windows]) w.close();
+  }
+
+  /** Show previews for the links inside `el`: the document (no `from`) or a preview window. */
+  watchLinks(el: HTMLElement, from?: PreviewWindow) {
+    el.addEventListener("mouseover", (e) => this.onOver(e, from));
+    el.addEventListener("mouseout", (e) => this.onOut(e, from));
+  }
+
+  /** A link inside a preview window was clicked: the main window goes there. */
+  follow(dest: string | any[]) {
+    this.closeUnpinned();
+    void this.viewer.linkService.goToDestination(dest);
+  }
+
+  /** The mouse is on `w`: it and the windows it was opened from stay. */
+  entered(w: PreviewWindow) {
+    for (const x of lineage(w)) x.cancelHide();
+  }
+
+  /** The mouse has left `w`, or `w` is gone: the windows it was opened from may go, too. */
+  left(w: PreviewWindow) {
+    for (const x of lineage(w)) if (x.link !== this.hoverLink) x.scheduleHide();
+  }
+
+  /** Whether the mouse is on `w` or on a window opened from it, however far down. */
+  inUse(w: PreviewWindow) {
+    return [...this.windows].some((x) => x.busy && lineage(x).includes(w));
+  }
+
+  removed(w: PreviewWindow) {
+    this.windows.delete(w);
+    // Windows opened from this one go with it, unless the user has pinned them.
+    for (const x of [...this.windows]) if (x.parent === w && !x.pinned) x.close();
+    if (w.parent) this.left(w.parent);
+  }
+
+  /** Close the windows the user has not pinned, except `keep` and those it was opened from. */
+  private closeUnpinned(keep?: PreviewWindow) {
     clearTimeout(this.hoverTimer);
-    for (const w of this.windows) if (!w.pinned) w.close();
+    const kept = lineage(keep);
+    for (const w of [...this.windows]) if (!w.pinned && !kept.includes(w)) w.close();
   }
 
   private linkFrom(e: Event) {
     return (e.target as HTMLElement).closest?.<HTMLAnchorElement>("a[href^=\"#\"]:not([href=\"#\"])") ?? null;
   }
 
-  private onOver(e: MouseEvent) {
+  private onOver(e: MouseEvent, from?: PreviewWindow) {
     if (this.off) return;
     const a = this.linkFrom(e);
     if (!a || a === this.hoverLink) return;
     this.hoverLink = a;
     clearTimeout(this.hoverTimer);
-    for (const w of this.windows) if (!w.pinned) w.cancelHide();
-    this.hoverTimer = window.setTimeout(() => void this.openFor(a), HOVER_DELAY);
+    for (const w of this.windows) w.cancelHide();
+    this.hoverTimer = window.setTimeout(() => void this.openFor(a, from), HOVER_DELAY);
   }
 
-  private onOut(e: MouseEvent) {
+  private onOut(e: MouseEvent, from?: PreviewWindow) {
     const a = this.linkFrom(e);
     if (!a || a.contains(e.relatedTarget as Node)) return;
     this.hoverLink = null;
     clearTimeout(this.hoverTimer);
-    for (const w of this.windows) if (!w.pinned) w.scheduleHide();
+    // The window the link is in has its own mouseleave.
+    const kept = lineage(from);
+    for (const w of this.windows) if (!kept.includes(w)) w.scheduleHide();
   }
 
-  private async openFor(a: HTMLAnchorElement) {
+  private async openFor(a: HTMLAnchorElement, from?: PreviewWindow) {
     const doc = this.viewer.pdfDocument;
     if (!doc) return;
     const dest = parseDestHash(a.getAttribute("href") || "");
     if (dest == null) return;
     const target = await resolveDest(doc, dest);
-    if (!target || this.hoverLink !== a) return;
+    if (!target || this.hoverLink !== a || !a.isConnected) return;
     if (typeof dest === "string") target.name = dest;
-    for (const w of this.windows) if (!w.pinned) w.close();
-    const w = new PreviewWindow(this.viewer, doc, target, a.getBoundingClientRect(), () => this.windows.delete(w));
-    w.onLeave = () => {
-      if (this.hoverLink !== a) w.scheduleHide();
-    };
-    this.windows.add(w);
+    this.closeUnpinned(from);
+    this.windows.add(new PreviewWindow(this.viewer, this, doc, target, a, from));
   }
+}
+
+/** `w`, the window it was opened from, the one that was opened from, and so on. */
+function lineage(w?: PreviewWindow): PreviewWindow[] {
+  const out: PreviewWindow[] = [];
+  for (; w; w = w.parent) out.push(w);
+  return out;
 }
 
 function parseDestHash(href: string): string | any[] | null {
@@ -219,8 +264,11 @@ class PreviewWindow {
   pinned = false;
   /** The header or an edge is being held with the mouse. */
   private held = false;
-  onLeave: () => void = () => {};
+  /** The link this window is for, and the preview window that link is in, if any. */
+  readonly link: HTMLAnchorElement;
+  readonly parent?: PreviewWindow;
   private viewer: SanshoViewer;
+  private manager: PreviewManager;
   private doc: PDFDocumentProxy;
   private el: HTMLDivElement;
   private scroll: HTMLDivElement;
@@ -234,21 +282,31 @@ class PreviewWindow {
   private sizes: PageSize[] = [];
   private scale = 1; // PDF scale (1 = 100%)
   private defaultScale = 1;
-  private rendered = new Map<number, number>(); // pageIndex -> scale it was rendered at
+  private turnedBy = 0; // degrees the reader has turned the pages
+  private rendered = new Map<number, string>(); // pageIndex -> look it was rendered with
   private renderTasks = new Map<number, any>();
+  private linked = new Set<number>(); // pages whose links are in place
   private dwellTimer = 0;
   private hideTimer = 0;
   private closed = false;
-  private onClose: () => void;
   private target: Target;
   /** Document key for the remembered zoom and size ("" when the PDF has no fingerprint). */
   private key: string;
 
-  constructor(viewer: SanshoViewer, doc: PDFDocumentProxy, target: Target, anchor: DOMRect, onClose: () => void) {
+  constructor(
+    viewer: SanshoViewer,
+    manager: PreviewManager,
+    doc: PDFDocumentProxy,
+    target: Target,
+    link: HTMLAnchorElement,
+    parent?: PreviewWindow,
+  ) {
     this.viewer = viewer;
+    this.manager = manager;
+    this.link = link;
+    this.parent = parent;
     this.doc = doc;
     this.target = target;
-    this.onClose = onClose;
     this.key = doc.fingerprints[0] ?? "";
     const t = viewer.t;
     const f = viewer.features;
@@ -284,7 +342,10 @@ class PreviewWindow {
         noDrag(iconButton("jump", t("jump"), () => this.jump())),
         f.previewNewTab ? noDrag(iconButton("newTab", t("newTab"), () => this.openElsewhere("tab"), "sp-btn-open")) : null,
         f.previewNewWindow ? noDrag(iconButton("newWindow", t("newWindow"), () => this.openElsewhere("window"), "sp-btn-open")) : null,
-        noDrag(iconButton("close", t("close"), () => this.close(), "sp-pv-close")),
+        // One place for two buttons: the pin until the window is pinned, then the close
+        // button. The second click of a double click on the pin must not close the window.
+        noDrag(iconButton("pin", t("pin"), () => this.pin(), "sp-pv-pin")),
+        noDrag(iconButton("close", t("close"), (e) => e.detail < 2 && this.close(), "sp-pv-close")),
       )),
     );
     this.pagesEl = h("div", { class: "sp-pv-pages" });
@@ -296,10 +357,9 @@ class PreviewWindow {
       this.el.append(handle);
     }
     head.addEventListener("pointerdown", (e) => this.startMove(e));
-    this.el.addEventListener("mouseenter", () => this.cancelHide());
-    this.el.addEventListener("mouseleave", () => {
-      if (!this.pinned) this.onLeave();
-    });
+    this.el.addEventListener("mouseenter", () => manager.entered(this));
+    this.el.addEventListener("mouseleave", () => manager.left(this));
+    manager.watchLinks(this.pagesEl, this);
     this.el.addEventListener(
       "wheel",
       (e) => {
@@ -315,6 +375,7 @@ class PreviewWindow {
     // Placement: below the link, inside the main area. The size is the one last given
     // to a preview of this document, if any.
     const main = viewer.main.getBoundingClientRect();
+    const anchor = link.getBoundingClientRect();
     const prefs = this.prefs();
     const w = prefs.width
       ? clamp(prefs.width, 300, Math.max(300, main.width - 16))
@@ -334,11 +395,9 @@ class PreviewWindow {
   }
 
   private async init() {
-    this.sizes = await getPageSizes(this.doc);
+    const sizes = await getPageSizes(this.doc);
     if (this.closed) return;
-    const tp = this.sizes[this.target.pageIndex];
-    const avail = this.scroll.clientWidth - 16;
-    this.defaultScale = clamp(avail / (tp.width * CSS_UNITS), 0.1, 4);
+    this.setSizes(sizes);
     this.scale = this.prefs().scale ?? this.defaultScale;
     this.pageEls = this.sizes.map((_, i) => h("div", { class: "sp-pv-page", "data-index": i }));
     this.pagesEl.replaceChildren(...this.pageEls);
@@ -350,6 +409,46 @@ class PreviewWindow {
     const to = Math.min(this.sizes.length - 1, this.target.pageIndex + INITIAL_RANGE);
     for (let i = from; i <= to; i++) void this.renderPage(i);
     this.updateLabels();
+  }
+
+  private setSizes(sizes: PageSize[]) {
+    this.turnedBy = this.viewer.rotation;
+    this.sizes = sizes.map((s) => turnedSize(s, this.turnedBy));
+    const avail = this.scroll.clientWidth - 16;
+    this.defaultScale = clamp(avail / (this.sizes[this.target.pageIndex].width * CSS_UNITS), 0.1, 4);
+  }
+
+  private viewport(page: PDFPageProxy, scale: number) {
+    return turnedViewport(page, scale, this.turnedBy);
+  }
+
+  /** The zoom and rotation pages are drawn with now. */
+  private get look() {
+    return `${this.scale}/${this.turnedBy}`;
+  }
+
+  /** Follow the main window's rotation, staying on the same page. */
+  async turn() {
+    const sizes = await getPageSizes(this.doc);
+    if (this.closed || !this.pageEls.length || this.turnedBy === this.viewer.rotation) return;
+    const i = this.currentIndex();
+    const fitted = this.scale === this.defaultScale;
+    this.setSizes(sizes);
+    if (fitted) this.scale = this.defaultScale;
+    this.dropDrawings();
+    this.linked.clear();
+    for (const el of this.pageEls) el.replaceChildren();
+    this.layout();
+    void this.placeMarker();
+    this.scroll.scrollTop = this.pageEls[i].offsetTop - 6;
+    this.renderVisible();
+    this.updateLabels();
+  }
+
+  private dropDrawings() {
+    for (const task of this.renderTasks.values()) task.cancel();
+    this.renderTasks.clear();
+    this.rendered.clear();
   }
 
   private layout() {
@@ -367,8 +466,8 @@ class PreviewWindow {
     const el = this.pageEls[pageIndex];
     if (top == null) return el.offsetTop;
     const page = await this.doc.getPage(pageIndex + 1);
-    const vp = page.getViewport({ scale: this.scale * CSS_UNITS });
-    const [, y] = vp.convertToViewportPoint(0, top);
+    const vp = this.viewport(page, this.scale * CSS_UNITS);
+    const [, y] = vp.convertToViewportPoint(this.target.left ?? 0, top);
     return el.offsetTop + y;
   }
 
@@ -440,14 +539,14 @@ class PreviewWindow {
   }
 
   private async renderPage(i: number) {
-    if (this.closed || this.rendered.get(i) === this.scale) return;
+    const look = this.look;
+    if (this.closed || this.rendered.get(i) === look) return;
     this.renderTasks.get(i)?.cancel();
-    const scale = this.scale;
-    this.rendered.set(i, scale);
+    this.rendered.set(i, look);
     const page = await this.doc.getPage(i + 1);
-    if (this.closed || this.scale !== scale) return;
+    if (this.closed || this.look !== look) return;
     const ratio = window.devicePixelRatio || 1;
-    const vp = page.getViewport({ scale: scale * CSS_UNITS * ratio });
+    const vp = this.viewport(page, this.scale * CSS_UNITS * ratio);
     const canvas = h("canvas");
     canvas.width = Math.round(vp.width);
     canvas.height = Math.round(vp.height);
@@ -456,15 +555,47 @@ class PreviewWindow {
     try {
       await task.promise;
     } catch {
-      if (this.rendered.get(i) === scale) this.rendered.delete(i);
+      if (this.rendered.get(i) === look) this.rendered.delete(i);
       return;
     } finally {
       if (this.renderTasks.get(i) === task) this.renderTasks.delete(i);
     }
-    if (this.closed || this.scale !== scale) return;
+    if (this.closed || this.look !== look) return;
     const el = this.pageEls[i];
     el.querySelector("canvas")?.remove();
     el.prepend(canvas);
+    void this.addLinks(i, page);
+  }
+
+  /** Lay the page's links over its picture. Placed in percent, they fit every zoom. */
+  private async addLinks(i: number, page: PDFPageProxy) {
+    if (this.linked.has(i)) return;
+    this.linked.add(i);
+    const { linkService } = this.viewer;
+    const turn = this.turnedBy;
+    const vp = this.viewport(page, 1);
+    const links: HTMLElement[] = [];
+    for (const n of await page.getAnnotations().catch(() => [])) {
+      if (n.subtype !== "Link" || !(n.dest || n.url)) continue;
+      const a = h("a", { class: "sp-pv-link" });
+      if (n.dest) {
+        a.href = linkService.getDestinationHash(n.dest);
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          this.manager.follow(n.dest);
+        });
+      } else linkService.addLinkAttributes(a, n.url, n.newWindow);
+      const [x1, y1] = vp.convertToViewportPoint(n.rect[0], n.rect[1]);
+      const [x2, y2] = vp.convertToViewportPoint(n.rect[2], n.rect[3]);
+      Object.assign(a.style, {
+        left: `${(Math.min(x1, x2) / vp.width) * 100}%`,
+        top: `${(Math.min(y1, y2) / vp.height) * 100}%`,
+        width: `${(Math.abs(x2 - x1) / vp.width) * 100}%`,
+        height: `${(Math.abs(y2 - y1) / vp.height) * 100}%`,
+      });
+      links.push(a);
+    }
+    if (!this.closed && turn === this.turnedBy) this.pageEls[i].append(...links);
   }
 
   private prefs(): PreviewPrefs {
@@ -490,9 +621,7 @@ class PreviewWindow {
     const cy = this.scroll.scrollTop + this.scroll.clientHeight / 2;
     const cx = this.scroll.scrollLeft + this.scroll.clientWidth / 2;
     this.scale = s;
-    for (const task of this.renderTasks.values()) task.cancel();
-    this.renderTasks.clear();
-    this.rendered.clear();
+    this.dropDrawings();
     this.layout();
     void this.placeMarker();
     this.scroll.scrollTop = cy * ratio - this.scroll.clientHeight / 2;
@@ -620,11 +749,11 @@ class PreviewWindow {
     const i = this.currentIndex();
     const el = this.pageEls[i];
     const page = await this.doc.getPage(i + 1);
-    const vp = page.getViewport({ scale: this.scale * CSS_UNITS });
+    const vp = this.viewport(page, this.scale * CSS_UNITS);
     const x = this.scroll.scrollLeft - el.offsetLeft;
     const y = this.scroll.scrollTop - el.offsetTop;
     const [left, top] = vp.convertToPdfPoint(Math.max(0, x), Math.max(0, y));
-    return { page: i + 1, left, top, scale: this.scale };
+    return { page: i + 1, left, top, scale: this.scale, rotation: this.turnedBy || undefined };
   }
 
   private async jump() {
@@ -637,6 +766,7 @@ class PreviewWindow {
     this.viewer.openView(target, await this.location());
   }
 
+  /** Keep the window open until it is closed by hand. Moving or resizing it does this too. */
   pin() {
     this.pinned = true;
     this.el.classList.add("sp-pinned");
@@ -645,11 +775,16 @@ class PreviewWindow {
     this.cancelHide();
   }
 
+  /** The mouse is on this window, or is dragging it. */
+  get busy() {
+    return this.held || this.el.matches(":hover");
+  }
+
   scheduleHide() {
     if (this.pinned || this.held) return;
     clearTimeout(this.hideTimer);
     this.hideTimer = window.setTimeout(() => {
-      if (!this.pinned && !this.held && !this.el.matches(":hover")) this.close();
+      if (!this.pinned && !this.manager.inUse(this)) this.close();
     }, HIDE_DELAY);
   }
 
@@ -664,7 +799,7 @@ class PreviewWindow {
     clearTimeout(this.dwellTimer);
     for (const task of this.renderTasks.values()) task.cancel();
     this.el.remove();
-    this.onClose();
+    this.manager.removed(this);
   }
 
   /**

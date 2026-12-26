@@ -9,10 +9,13 @@ interface Location {
   left?: number;
   top?: number;
   scale?: number;
+  scaleValue?: string;
+  spread?: string;
+  rotation?: number;
 }
 
-/** Zoom and size of the reference preview, per document fingerprint (see core preview-memory). */
-type PreviewPrefs = { scale?: number; width?: number; height?: number };
+/** Zoom and size of the reference preview and the reader's position, per document fingerprint (see core preview-memory). */
+type PreviewPrefs = { scale?: number; width?: number; height?: number; view?: Location };
 const PREFS_KEY = "previewPrefs";
 const PREFS_KEEP = 50;
 

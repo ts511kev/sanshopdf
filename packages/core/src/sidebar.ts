@@ -1,6 +1,6 @@
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { h, iconButton, setPressed } from "./dom";
-import { getPageSizes } from "./page-sizes";
+import { getPageSizes, turnedSize, turnedViewport } from "./page-sizes";
 import type { SanshoViewer } from "./viewer";
 
 const THUMB_WIDTH = 150;
@@ -61,6 +61,11 @@ export class Sidebar {
       el.classList.add("sp-current");
       if (this.mode === "thumbs" && this.visible) el.scrollIntoView({ block: "nearest" });
     }
+  }
+
+  /** Draw the thumbnails again (the pages were turned). */
+  refreshThumbs() {
+    if (this.visible && this.mode === "thumbs") this.render();
   }
 
   private setMode(mode: "outline" | "thumbs") {
@@ -126,8 +131,10 @@ export class Sidebar {
   }
 
   private async renderThumbs(doc: PDFDocumentProxy) {
+    const turn = this.viewer.rotation;
     const sizes = await getPageSizes(doc);
-    if (doc !== this.doc || this.mode !== "thumbs") return;
+    // Turned meanwhile: another call is drawing them.
+    if (doc !== this.doc || this.mode !== "thumbs" || turn !== this.viewer.rotation) return;
     const wrap = h("div", { class: "sp-thumbs" });
     this.observer = new IntersectionObserver(
       (entries) => {
@@ -140,7 +147,8 @@ export class Sidebar {
       },
       { root: this.content, rootMargin: "300px 0px" },
     );
-    sizes.forEach((s, i) => {
+    sizes.forEach((size, i) => {
+      const s = turnedSize(size, this.viewer.rotation);
       const w = THUMB_WIDTH;
       const hgt = Math.round((s.height / s.width) * w);
       const canvas = h("canvas", { class: "sp-thumb-canvas", style: `width:${w}px;height:${hgt}px` });
@@ -161,9 +169,10 @@ export class Sidebar {
 
   private async drawThumb(doc: PDFDocumentProxy, pageNumber: number, canvas: HTMLCanvasElement) {
     const page = await doc.getPage(pageNumber);
-    const base = page.getViewport({ scale: 1 });
+    const turn = this.viewer.rotation;
+    const base = turnedViewport(page, 1, turn);
     const ratio = window.devicePixelRatio || 1;
-    const vp = page.getViewport({ scale: (THUMB_WIDTH / base.width) * ratio });
+    const vp = turnedViewport(page, (THUMB_WIDTH / base.width) * ratio, turn);
     canvas.width = Math.round(vp.width);
     canvas.height = Math.round(vp.height);
     await page.render({ canvas, viewport: vp } as any).promise.catch(() => {});

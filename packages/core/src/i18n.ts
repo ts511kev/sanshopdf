@@ -21,6 +21,8 @@ const ja = {
   zoomLevel: "倍率",
   zoomAuto: "自動",
   zoomPageWidth: "ページ幅に合わせる",
+  spread: "見開き表示の切替",
+  rotate: "ページの回転",
   select: "選択モード",
   text: "テキスト注釈",
   marker: "マーカー",
@@ -47,6 +49,7 @@ const ja = {
   targetPageFull: "参照先: {page}ページ",
   targetPosFull: "ページの上から{pct}%の位置",
   reopen: "「{name}」を開き直す",
+  pin: "小窓の固定",
   close: "閉じる",
   newTab: "別タブでの表示",
   newWindow: "別ウィンドウでの表示",
@@ -83,12 +86,15 @@ const ja = {
   helpZoomOut: "表示を小さくします",
   helpZoomIn: "表示を大きくします",
   helpZoomReset: "倍率を標準に戻します",
+  helpSpread: "2ページを左右に並べます。もう一度押すと最初のページだけを1ページにし、さらに押すと元に戻ります",
+  helpRotate: "すべてのページを右に90度回します。印刷や保存するPDFは変わりません",
   helpLinkFrames: "リンクを枠で囲みます。文書内のリンクは赤、Webやファイルへのリンクは緑です",
   helpDark: "PDFの色を反転して暗くします",
   helpFind: "文字を検索します。次の一致は Enter / F3、前の一致は Shift+Enter です",
   helpViewMore: `
 <li>Ctrl+マウスホイールで拡大・縮小します</li>
 <li>ホイールボタンを押してからマウスを動かすと、その方向にスクロールします（オートスクロール）。もう一度クリックすると止まります</li>
+<li>PDFを開き直すと、前回読んでいた位置から始まります</li>
 <li>Home / End で最初・最後のページに移動します</li>
 <li>文書内のリンクにマウスを乗せると、リンク先がプレビュー小窓で表示されます</li>`,
   helpPreview: "プレビュー小窓",
@@ -97,9 +103,11 @@ const ja = {
   helpJump: "小窓で見ている場所へ、メインウィンドウを移動します",
   helpNewTab: "小窓で見ている場所を、別のタブで開きます",
   helpNewWindow: "小窓で見ている場所を、別のウィンドウで開きます",
-  helpClose: "小窓を閉じます。動かした小窓だけに出ます",
+  helpPin: "マウスが離れても小窓が消えないようにします。固定すると「閉じる」に変わります",
+  helpClose: "固定した小窓を閉じます",
   helpPreviewMore: `
-<li>上部のドラッグで移動、端のドラッグで大きさを変更できます。動かすと、閉じるまで残ります</li>
+<li>上部のドラッグで移動、端のドラッグで大きさを変更できます。このときも小窓は固定されます</li>
+<li>小窓の中のリンクにマウスを乗せると、そのリンク先が次の小窓で表示されます。クリックすると、メインウィンドウがリンク先に移動します</li>
 <li>Ctrl+マウスホイールで拡大・縮小します</li>`,
   helpNotes: "注釈",
   helpSelect: "文字や注釈を選びます",
@@ -136,6 +144,8 @@ const en: Dict = {
   zoomLevel: "Zoom level",
   zoomAuto: "Automatic",
   zoomPageWidth: "Page width",
+  spread: "Two-page view",
+  rotate: "Page rotation",
   select: "Selection mode",
   text: "Text annotation",
   marker: "Highlighter",
@@ -162,6 +172,7 @@ const en: Dict = {
   targetPageFull: "Target: page {page}",
   targetPosFull: "{pct}% down the page",
   reopen: "Reopen \"{name}\"",
+  pin: "Keep window open",
   close: "Close",
   newTab: "View in new tab",
   newWindow: "View in new window",
@@ -198,12 +209,15 @@ const en: Dict = {
   helpZoomOut: "Make the pages smaller",
   helpZoomIn: "Make the pages larger",
   helpZoomReset: "Return to the default zoom",
+  helpSpread: "Show two pages side by side. Press again to show the first page alone, and once more to return",
+  helpRotate: "Turn all pages 90 degrees clockwise. Printing and the saved PDF are not affected",
   helpLinkFrames: "Frame the links: red within the document, green to the web and files",
   helpDark: "Invert the PDF's colors to a dark page",
   helpFind: "Search the text. Next match: Enter / F3, previous match: Shift+Enter",
   helpViewMore: `
 <li>Ctrl+mouse wheel zooms</li>
 <li>Click the wheel button and move the mouse to scroll that way (autoscroll). Click again to stop</li>
+<li>Opening a PDF again starts where you left it</li>
 <li>Home / End go to the first / last page</li>
 <li>Hover a link within the document to see its target in a preview window</li>`,
   helpPreview: "Preview window",
@@ -212,9 +226,11 @@ const en: Dict = {
   helpJump: "Move the main window to the place shown in the preview",
   helpNewTab: "Open the place shown in the preview in a new tab",
   helpNewWindow: "Open the place shown in the preview in a new window",
-  helpClose: "Close the preview window. Shown once the window has been moved",
+  helpPin: "Keep the window open when the mouse leaves it. The button then turns into Close",
+  helpClose: "Close a window that was kept open",
   helpPreviewMore: `
-<li>Drag the top of the window to move it and its edges to resize it. Once moved, it stays until you close it</li>
+<li>Drag the top of the window to move it and its edges to resize it. This keeps it open, too</li>
+<li>Hover a link in the window to see its target in another window. Click it to go there in the main window</li>
 <li>Ctrl+mouse wheel zooms</li>`,
   helpNotes: "Annotations",
   helpSelect: "Select text and annotations",

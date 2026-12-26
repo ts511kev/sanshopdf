@@ -1,8 +1,17 @@
-import type { PDFDocumentProxy } from "pdfjs-dist";
+import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 
 export interface PageSize {
   width: number; // PDF units at scale 1, rotation applied
   height: number;
+}
+
+/** Viewport of a page the reader has turned by `turn` degrees on top of its own rotation. */
+export function turnedViewport(page: PDFPageProxy, scale: number, turn: number) {
+  return page.getViewport({ scale, rotation: (page.rotate + turn) % 360 });
+}
+
+export function turnedSize({ width, height }: PageSize, turn: number): PageSize {
+  return turn % 180 ? { width: height, height: width } : { width, height };
 }
 
 const cache = new WeakMap<PDFDocumentProxy, Promise<PageSize[]>>();

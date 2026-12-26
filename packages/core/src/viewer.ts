@@ -23,6 +23,7 @@ import {
   type DocumentSource,
   type Features,
   type FileAdapter,
+  type Spread,
   type ViewLocation,
   type ViewerOptions,
 } from "./types";
@@ -71,6 +72,9 @@ const DEFAULT_COLORS: Record<Tool, string> = {
   pen: "#e0321f",
 };
 
+/** Page layouts in the order the button goes through them; the index is pdf.js's SpreadMode. */
+const SPREADS: Spread[] = ["single", "pairs", "cover"];
+
 const DEFAULT_SCALE = "auto";
 const ZOOM_PRESETS = [50, 75, 100, 125, 150, 200, 300, 400];
 const MIN_SCALE = 0.1;
@@ -98,6 +102,11 @@ export class SanshoViewer {
   private files: FileAdapter;
   /** Set once a document has been opened (the remembered position applies to the first). */
   private opened = false;
+  /** Whether this view's position is the one to start from the next time (see `open`). */
+  private keepsPosition = true;
+  private positionTimer = 0;
+  /** False from the moment a document replaces another until its position is set. */
+  private placed = false;
   /** Task of a document still being opened. */
   private loadingTask: pdfjsLib.PDFDocumentLoadingTask | null = null;
   /** Task of the document on screen. */
@@ -184,7 +193,7 @@ export class SanshoViewer {
     if (!r || this.pdfDocument || this.loadingTask) return;
     if (r.ready) {
       const src = await r.open(false);
-      if (src && !this.pdfDocument && !this.loadingTask) await this.open(src, r.location);
+      if (src && !this.pdfDocument && !this.loadingTask) await this.show(src, r.location);
       return;
     }
     // The browser wants the user's permission to read the file again: offer a button.
@@ -195,7 +204,7 @@ export class SanshoViewer {
       const src = await r.open(true);
       if (src) {
         btn.remove();
-        await this.open(src, r.location);
+        await this.show(src, r.location);
       }
     });
     empty.append(btn);
@@ -208,7 +217,17 @@ export class SanshoViewer {
 
   // ---------------------------------------------------------------- loading
 
+  /**
+   * Open a document where the reader left it, or at `location`. Views opened at a given
+   * location show a detail beside the reader's own, so they do not change where that was.
+   */
   async open(source: DocumentSource, location?: ViewLocation) {
+    this.savePosition();
+    this.keepsPosition = !location;
+    await this.show(source, location);
+  }
+
+  private async show(source: DocumentSource, location?: ViewLocation) {
     // Hosts may hand over the bytes in other forms (see bytes.ts); keep a Uint8Array.
     source = { ...source, data: toBytes(source.data) };
     this.showLoading(true);
@@ -265,6 +284,7 @@ export class SanshoViewer {
     this.docTask = task;
     this.loadingTask = null;
     this.preview.closeAll();
+    this.placed = false;
     this.pdfDocument = doc;
     this.source = source;
     this.setDirty(false);
@@ -299,12 +319,15 @@ export class SanshoViewer {
       else void rememberDocument(source);
       if (!location && !this.opened) location = rememberedLocation(source.name);
     }
+    location ??= this.previewMemory.get(doc.fingerprints[0] ?? "")?.view;
     this.opened = true;
     this.main.querySelector(".sp-reopen")?.remove();
     if (oldTask) void oldTask.destroy();
 
     await pagesInit;
     if (this.pdfDocument !== doc) return;
+    this.setSpread(location?.spread ?? "single");
+    this.setRotation(location?.rotation ?? 0);
     void this.currentPageDrawn(3000).then(() => {
       if (this.pdfDocument === doc) this.showLoading(false);
     });
@@ -313,11 +336,28 @@ export class SanshoViewer {
       else if (location.scale) this.pdfViewer.currentScale = location.scale;
       else this.pdfViewer.currentScaleValue = DEFAULT_SCALE;
       this.goTo(location);
+      this.settle(doc, location);
     } else {
       this.pdfViewer.currentScaleValue = DEFAULT_SCALE;
     }
+    this.placed = true;
     this.setTool(this.tool);
     this.opts.onDocumentChanged?.(source);
+  }
+
+  /**
+   * pdf.js takes every page to be as large as the first until it has read them all, so in
+   * a document of mixed sizes the position shifts then: go to `location` once more, unless
+   * the reader has started to move.
+   */
+  private settle(doc: pdfjsLib.PDFDocumentProxy, location: ViewLocation) {
+    const moves = new AbortController();
+    for (const type of ["wheel", "pointerdown", "keydown"])
+      this.root.addEventListener(type, () => moves.abort(), { capture: true, passive: true, signal: moves.signal });
+    void this.pdfViewer.pagesPromise?.then(() => {
+      if (!moves.signal.aborted && this.pdfDocument === doc && !this.pdfViewer.hasEqualPageSizes) this.goTo(location);
+      moves.abort();
+    });
   }
 
   /** Re-open the current document from new bytes, keeping the view position. */
@@ -332,7 +372,7 @@ export class SanshoViewer {
     const cover = this.coverView();
     try {
       const before = this.pdfDocument;
-      await this.open({ ...this.source, data }, loc ?? undefined);
+      await this.show({ ...this.source, data }, loc ?? undefined);
       if (this.pdfDocument !== before) await this.currentPageDrawn(4000);
     } finally {
       cover?.remove();
@@ -404,15 +444,31 @@ export class SanshoViewer {
     });
   }
 
+  /** Keep the view position for reloading (see session.ts) and for opening the PDF again. */
+  private savePosition() {
+    // Not while a document is being opened: the view is not where the reader left it yet.
+    if (!this.source || !this.pdfDocument || !this.placed) return;
+    clearTimeout(this.positionTimer);
+    const at = this.currentLocation();
+    if (!at) return;
+    const loc = { ...at, scaleValue: String(this.pdfViewer.currentScaleValue) };
+    if (this.opts.session !== false) rememberLocation(this.source.name, loc);
+    const key = this.pdfDocument.fingerprints[0];
+    if (!key || !this.keepsPosition || SanshoViewer.isChildView()) return;
+    this.previewMemory.set(key, { ...this.previewMemory.get(key), view: loc });
+  }
+
   currentLocation(): ViewLocation | null {
     if (!this.pdfDocument) return null;
     const pageNumber = this.pdfViewer.currentPageNumber;
     const view = this.pdfViewer.getPageView(pageNumber - 1);
-    if (!view?.viewport) return { page: pageNumber, scale: this.pdfViewer.currentScale };
+    const spread = this.spread === "single" ? undefined : this.spread;
+    const layout = { spread, rotation: this.rotation || undefined };
+    if (!view?.viewport) return { page: pageNumber, scale: this.pdfViewer.currentScale, ...layout };
     const rect = view.div.getBoundingClientRect();
     const crect = this.container.getBoundingClientRect();
     const [left, top] = view.viewport.convertToPdfPoint(crect.left - rect.left, crect.top - rect.top);
-    return { page: pageNumber, left, top, scale: this.pdfViewer.currentScale };
+    return { page: pageNumber, left, top, scale: this.pdfViewer.currentScale, ...layout };
   }
 
   goTo(loc: ViewLocation) {
@@ -448,6 +504,8 @@ export class SanshoViewer {
         style: `position:absolute;left:${vx - 14}px;top:${vy - 14}px;width:28px;height:28px;border-radius:50%;border:3px solid #d97757;z-index:9;pointer-events:none;transition:opacity 1.2s;`,
       });
       v.div.append(mark);
+      // On turned pages the line is a column, which the scrolling above does not look for.
+      if (this.rotation) mark.scrollIntoView({ block: "center", inline: "center" });
       setTimeout(() => (mark.style.opacity = "0"), 900);
       setTimeout(() => mark.remove(), 2200);
     });
@@ -488,6 +546,9 @@ export class SanshoViewer {
     el.zoomIn = iconButton("zoomIn", t("zoomIn"), () => this.zoom(1));
     el.zoomReset = iconButton("zoomReset", t("zoomReset"), () => this.resetZoom());
 
+    el.rotate = iconButton("rotate", t("rotate"), () => this.setRotation(this.rotation + 90));
+    el.spread = iconButton("spread", t("spread"), () => this.nextSpread());
+
     const tools: Tool[] = ["select", "text", "marker", "pen"];
     for (const tool of tools) el[`tool-${tool}`] = iconButton(tool, t(tool), () => this.setTool(tool), "sp-tool");
     el.color = h("input", {
@@ -509,6 +570,7 @@ export class SanshoViewer {
     el.help = iconButton("help", t("help"), () =>
       showHelp(this.root, t, f, this.opts.extraHelpKeys ?? [], f.modules ? (this.opts.licenses ?? []) : undefined),
     );
+    setPressed(el.spread, false);
     setPressed(el.previewOff, false);
     setPressed(el.linkFrames, false);
     setPressed(el.dark, false);
@@ -529,7 +591,7 @@ export class SanshoViewer {
       fileGroup,
       [el.back, el.forward],
       [el.prevPage, el.pageInput, el.pageCount, el.nextPage],
-      [el.zoomOut, el.zoomLabel, el.zoomIn, el.zoomReset],
+      [el.zoomOut, el.zoomLabel, el.zoomIn, el.zoomReset, el.spread, el.rotate],
       toolGroup,
     ].filter((g) => g.length);
     const bar = h("div", { class: "sp-toolbar", role: "toolbar" });
@@ -659,6 +721,39 @@ export class SanshoViewer {
 
   resetZoom() {
     if (this.pdfDocument) this.pdfViewer.currentScaleValue = DEFAULT_SCALE;
+  }
+
+  /** Degrees the reader has turned the pages clockwise. Only the view: printing and saving ignore it. */
+  get rotation(): number {
+    return this.pdfViewer.pagesRotation;
+  }
+
+  private setRotation(degrees: number) {
+    const page = this.pdfViewer.currentPageNumber;
+    this.pdfViewer.pagesRotation = degrees % 360;
+    // The pages have new heights: go back to the one that was being read.
+    if (this.pdfDocument) this.pdfViewer.currentPageNumber = page;
+  }
+
+  get spread(): Spread {
+    return SPREADS[this.pdfViewer.spreadMode] ?? "single";
+  }
+
+  private setSpread(spread: Spread) {
+    this.pdfViewer.spreadMode = SPREADS.indexOf(spread);
+    this.el.spread.innerHTML = spread === "cover" ? icons.spreadCover : icons.spread;
+    setPressed(this.el.spread, spread !== "single");
+  }
+
+  /** One page, two side by side, two with the first page alone, and round again. */
+  private nextSpread() {
+    if (!this.pdfDocument) return;
+    const at = this.currentLocation();
+    this.setSpread(SPREADS[(SPREADS.indexOf(this.spread) + 1) % SPREADS.length]);
+    // Two pages are there to be seen together: leave a fixed zoom that is too large for that.
+    if (this.spread !== "single" && this.container.scrollWidth > this.container.clientWidth) this.resetZoom();
+    // pdf.js goes to the top of the page; stay at the same height on it.
+    if (at) this.goTo({ page: at.page, top: at.top });
   }
 
   toggleDark(force?: boolean) {
@@ -833,7 +928,7 @@ export class SanshoViewer {
       this.main.append(el);
     }
     el?.classList.toggle("sp-hidden", !on);
-    const needDoc = ["save", "saveAs", "print", "back", "forward", "prevPage", "nextPage", "zoomIn", "zoomOut", "zoomReset", "zoomLabel"];
+    const needDoc = ["save", "saveAs", "print", "back", "forward", "prevPage", "nextPage", "zoomIn", "zoomOut", "zoomReset", "zoomLabel", "spread", "rotate"];
     for (const k of needDoc) (this.el[k] as HTMLButtonElement).disabled = on;
   }
 
@@ -844,6 +939,10 @@ export class SanshoViewer {
     bus.on("pagechanging", (e: any) => {
       (this.el.pageInput as HTMLInputElement).value = String(e.pageNumber);
       this.sidebar.setCurrentPage(e.pageNumber);
+    });
+    bus.on("rotationchanging", () => {
+      this.sidebar.refreshThumbs();
+      this.preview.turned();
     });
     bus.on("annotationlayerrendered", (e: any) => {
       fixAnnotationIcons(e.source?.div ?? this.container);
@@ -870,18 +969,11 @@ export class SanshoViewer {
       { passive: false },
     );
 
-    // Keep the view position for reloading (see session.ts).
-    if (this.opts.session !== false) {
-      let timer = 0;
-      bus.on("updateviewarea", () => {
-        clearTimeout(timer);
-        timer = window.setTimeout(() => {
-          if (!this.source || !this.pdfDocument) return;
-          const loc = this.currentLocation();
-          if (loc) rememberLocation(this.source.name, { ...loc, scaleValue: String(this.pdfViewer.currentScaleValue) });
-        }, 300);
-      });
-    }
+    bus.on("updateviewarea", () => {
+      clearTimeout(this.positionTimer);
+      this.positionTimer = window.setTimeout(() => this.savePosition(), 300);
+    });
+    window.addEventListener("pagehide", () => this.savePosition());
 
     // pdf.js asks to edit an annotation (double-click on one, or its own toolbar).
     bus.on("switchannotationeditormode", (e: any) => {
