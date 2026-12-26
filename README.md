@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2b7a4b" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/Chrome%20%2F%20Edge-128%2B-4285F4?logo=googlechrome&logoColor=white" alt="Chrome / Edge 128+">
+  <a href="https://chromewebstore.google.com/detail/sanshopdf/ciladjcfhnkocgkcnigdeopokljcipbb"><img src="https://img.shields.io/badge/Chrome%20%2F%20Edge-128%2B-4285F4?logo=googlechrome&logoColor=white" alt="Chrome / Edge 128+"></a>
   <a href="https://addons.mozilla.org/firefox/addon/sanshopdf/"><img src="https://img.shields.io/badge/Firefox-145%2B-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox 145+"></a>
   <a href="https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode"><img src="https://img.shields.io/badge/VS%20Code-1.95%2B-007ACC" alt="VS Code 1.95+"></a>
   <img src="https://img.shields.io/badge/LaTeX-SyncTeX-008080?logo=latex&logoColor=white" alt="LaTeX SyncTeX">
@@ -45,7 +45,7 @@ It is currently available in four editions.
 | Edition | How it works |
 | --- | --- |
 | Single HTML file | Just open one file in a browser. Nothing to install, works offline |
-| Chromium extension (Chrome / Edge) | Shows PDFs opened in the browser in SanshoPDF |
+| Chromium extension (Chrome / Edge) | Shows PDFs opened in the browser in SanshoPDF. Available from the [Chrome Web Store](https://chromewebstore.google.com/detail/sanshopdf/ciladjcfhnkocgkcnigdeopokljcipbb) |
 | Firefox extension | Shows PDFs opened in the browser in SanshoPDF. Available from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/sanshopdf/) |
 | VS Code extension | Shows PDFs in VS Code, with SyncTeX support for LaTeX. Available from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode) |
 
@@ -90,21 +90,21 @@ Open `SanshoPDF-<version>.html` from Releases in a browser. That is all.
 
 ### Chromium extension
 
-For both Chrome and Edge, first extract `SanshoPDF-chromium-<version>.zip` from Releases to a folder that you will keep.
-
 #### Chrome
 
-1. Enter `chrome://extensions` in the address bar and turn on "Developer mode" at the top right.
-2. Press "Load unpacked" and select the extracted folder.
-3. To open PDFs on your computer (`file://`), open "Details" of SanshoPDF and turn on "Allow access to file URLs".
-4. Pin SanshoPDF from the puzzle icon (Extensions) in the toolbar to keep its button at hand.
+1. Open the [Chrome Web Store](https://chromewebstore.google.com/detail/sanshopdf/ciladjcfhnkocgkcnigdeopokljcipbb) in Chrome and press "Add to Chrome".
+2. To open PDFs on your computer (`file://`), open "Details" of SanshoPDF in `chrome://extensions` and turn on "Allow access to file URLs".
+3. Pin SanshoPDF from the puzzle icon (Extensions) in the toolbar to keep its button at hand.
 
 #### Edge
 
-1. Enter `edge://extensions` in the address bar and turn on "Developer mode" on the left.
-2. Press "Load unpacked" and select the extracted folder.
-3. To open PDFs on your computer (`file://`), open "Details" of SanshoPDF and turn on "Allow access to file URLs".
-4. Turn on "Show in toolbar" for SanshoPDF from the puzzle icon (Extensions) in the toolbar to keep its button at hand.
+1. Open the [Chrome Web Store](https://chromewebstore.google.com/detail/sanshopdf/ciladjcfhnkocgkcnigdeopokljcipbb) in Edge. If a message at the top of the page asks you to allow extensions from other stores, allow it. Then press the button that adds the extension.
+2. To open PDFs on your computer (`file://`), open "Details" of SanshoPDF in `edge://extensions` and turn on "Allow access to file URLs".
+3. Turn on "Show in toolbar" for SanshoPDF from the puzzle icon (Extensions) in the toolbar to keep its button at hand.
+
+#### Installing from Releases
+
+To use a version that is not in the store yet, extract `SanshoPDF-chromium-<version>.zip` from Releases to a folder that you will keep. Turn on "Developer mode" in `chrome://extensions` or `edge://extensions`, press "Load unpacked" and select that folder. Remove the store version first, so that only one is installed.
 
 #### How to use (Chrome and Edge)
 
