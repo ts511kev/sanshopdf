@@ -154,7 +154,7 @@ npm run build
 
 ## 不具合と脆弱性の報告
 
-不具合の報告や要望は [Issues](https://github.com/ts511kev/sanshopdf/issues) へ。安全上の問題は Issues には書かず、[セキュリティポリシー](SECURITY.md#日本語)にある非公開の方法で報告する。
+不具合の報告や要望は [Issues](https://github.com/ts511kev/sanshopdf/issues) へお願いいたします。安全上の問題は Issues にはお書きにならず、[セキュリティポリシー](SECURITY.md#日本語)にある非公開の方法で報告していただくよう、お願いいたします。
 
 ## ライセンス
 
