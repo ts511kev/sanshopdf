@@ -119,6 +119,8 @@ The SanshoPDF button in the toolbar switches between the browser's built-in view
 
 It works the same way as the Chromium extension, except that Firefox does not let extensions read files on your computer. PDFs on your computer (`file://`) therefore open in Firefox's built-in viewer. To read one in SanshoPDF, use SanshoPDF's Open button or drag the file onto the viewer.
 
+Use "Save as" to save a PDF with your annotations. The first time, Firefox asks you to allow downloads; once allowed, a dialog lets you choose the place and the file name. Firefox does not let extensions write to the open file directly, so to overwrite it, choose the original file in that dialog.
+
 ### VS Code extension
 
 Install it from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode), or search for "SanshoPDF" in the Extensions view of VS Code.

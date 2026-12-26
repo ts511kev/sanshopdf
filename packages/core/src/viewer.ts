@@ -576,7 +576,7 @@ export class SanshoViewer {
     setPressed(el.dark, false);
 
     const show = (on: boolean, ...nodes: HTMLElement[]) => (on ? nodes : []);
-    const fileGroup = [...show(f.open, el.open), ...show(f.save, el.save, el.saveAs), ...show(f.print, el.print)];
+    const fileGroup = [...show(f.open, el.open), ...show(f.save && f.overwrite, el.save), ...show(f.save, el.saveAs), ...show(f.print, el.print)];
     const toolGroup = f.annotate ? [...tools.map((x) => el[`tool-${x}`]), el.color] : [];
     const viewGroup = [
       ...show(f.previewOff, el.previewOff),
@@ -1183,7 +1183,7 @@ export class SanshoViewer {
 
     if (mod && !e.altKey) {
       if (k === "o" && f.open) return this.handled(e, () => this.pickAndOpen());
-      if (k === "s" && f.save) return this.handled(e, () => this.save(e.shiftKey));
+      if (k === "s" && f.save) return this.handled(e, () => this.save(e.shiftKey || !f.overwrite));
       if (k === "p" && f.print) return this.handled(e, () => this.print());
       if (k === "f" && f.find) return this.handled(e, () => this.toggleFind(true));
       if (k === "+" || k === "=" || k === ";") return this.handled(e, () => this.zoom(1));

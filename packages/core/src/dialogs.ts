@@ -43,7 +43,7 @@ const MAIN_HELP: HelpSection[] = [
     title: "helpFile",
     buttons: [
       { icon: "open", name: "open", desc: "helpOpen", keys: "Ctrl+O", feature: "open" },
-      { icon: "save", name: "save", desc: "helpSave", keys: "Ctrl+S", feature: "save" },
+      { icon: "save", name: "save", desc: "helpSave", keys: "Ctrl+S", feature: "overwrite" },
       { icon: "saveAs", name: "saveAs", desc: "helpSaveAs", keys: "Ctrl+Shift+S", feature: "save" },
       { icon: "print", name: "print", desc: "helpPrint", keys: "Ctrl+P", feature: "print" },
     ],

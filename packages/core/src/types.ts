@@ -7,6 +7,8 @@ export interface Features {
   sidebar: boolean;
   open: boolean;
   save: boolean;
+  /** Save button that writes to the open file; where the browser cannot, only "Save as" is shown. */
+  overwrite: boolean;
   print: boolean;
   annotate: boolean;
   find: boolean;
@@ -121,6 +123,7 @@ export const defaultFeatures: Features = {
   sidebar: true,
   open: true,
   save: true,
+  overwrite: typeof (globalThis as any).showSaveFilePicker === "function",
   print: true,
   annotate: true,
   find: true,
