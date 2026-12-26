@@ -1,6 +1,7 @@
 // Saving in Firefox, which has no showSaveFilePicker(): the downloads API can show the
 // system's save dialog. It needs the optional "downloads" permission, asked for at the
-// first save; without it, the PDF is downloaded as in a normal page.
+// first save; without it, the PDF is downloaded as in a normal page,
+// which Firefox may also open in a new tab.
 import { browserFiles, type FileAdapter } from "@sanshopdf/core";
 import { ext } from "./shared";
 
@@ -15,7 +16,10 @@ async function allowed(): Promise<boolean> {
     // the permission was granted before.
     const ok = await ext.permissions.request(PERMISSION);
     refused = !ok;
-    return ok && !!ext.downloads;
+    if (!ok) return false;
+    // Right after the permission is granted, the API may take a moment to appear.
+    for (let i = 0; i < 40 && !ext.downloads; i++) await new Promise((r) => setTimeout(r, 50));
+    return !!ext.downloads;
   } catch (e) {
     console.warn("SanshoPDF: could not ask for the downloads permission", e);
     return false;
