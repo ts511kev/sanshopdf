@@ -90,6 +90,7 @@ const ja = {
   helpViewMore: `
 <li>Ctrl+マウスホイールで拡大・縮小します</li>
 <li>ホイールボタンを押してからマウスを動かすと、その方向にスクロールします（オートスクロール）。もう一度クリックすると止まります</li>
+<li>PDFを開き直すと、前回読んでいた位置から始まります</li>
 <li>Home / End で最初・最後のページに移動します</li>
 <li>文書内のリンクにマウスを乗せると、リンク先がプレビュー小窓で表示されます</li>`,
   helpPreview: "プレビュー小窓",
@@ -208,6 +209,7 @@ const en: Dict = {
   helpViewMore: `
 <li>Ctrl+mouse wheel zooms</li>
 <li>Click the wheel button and move the mouse to scroll that way (autoscroll). Click again to stop</li>
+<li>Opening a PDF again starts where you left it</li>
 <li>Home / End go to the first / last page</li>
 <li>Hover a link within the document to see its target in a preview window</li>`,
   helpPreview: "Preview window",

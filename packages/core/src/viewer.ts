@@ -98,6 +98,11 @@ export class SanshoViewer {
   private files: FileAdapter;
   /** Set once a document has been opened (the remembered position applies to the first). */
   private opened = false;
+  /** Whether this view's position is the one to start from the next time (see `open`). */
+  private keepsPosition = false;
+  private positionTimer = 0;
+  /** False from the moment a document replaces another until its position is set. */
+  private placed = false;
   /** Task of a document still being opened. */
   private loadingTask: pdfjsLib.PDFDocumentLoadingTask | null = null;
   /** Task of the document on screen. */
@@ -184,7 +189,7 @@ export class SanshoViewer {
     if (!r || this.pdfDocument || this.loadingTask) return;
     if (r.ready) {
       const src = await r.open(false);
-      if (src && !this.pdfDocument && !this.loadingTask) await this.open(src, r.location);
+      if (src && !this.pdfDocument && !this.loadingTask) await this.show(src, r.location);
       return;
     }
     // The browser wants the user's permission to read the file again: offer a button.
@@ -195,7 +200,7 @@ export class SanshoViewer {
       const src = await r.open(true);
       if (src) {
         btn.remove();
-        await this.open(src, r.location);
+        await this.show(src, r.location);
       }
     });
     empty.append(btn);
@@ -208,7 +213,17 @@ export class SanshoViewer {
 
   // ---------------------------------------------------------------- loading
 
+  /**
+   * Open a document where the reader left it, or at `location`. Views opened at a given
+   * location show a detail beside the reader's own, so they do not change where that was.
+   */
   async open(source: DocumentSource, location?: ViewLocation) {
+    this.savePosition();
+    this.keepsPosition = !location;
+    await this.show(source, location);
+  }
+
+  private async show(source: DocumentSource, location?: ViewLocation) {
     // Hosts may hand over the bytes in other forms (see bytes.ts); keep a Uint8Array.
     source = { ...source, data: toBytes(source.data) };
     this.showLoading(true);
@@ -265,6 +280,7 @@ export class SanshoViewer {
     this.docTask = task;
     this.loadingTask = null;
     this.preview.closeAll();
+    this.placed = false;
     this.pdfDocument = doc;
     this.source = source;
     this.setDirty(false);
@@ -299,6 +315,7 @@ export class SanshoViewer {
       else void rememberDocument(source);
       if (!location && !this.opened) location = rememberedLocation(source.name);
     }
+    location ??= this.previewMemory.get(doc.fingerprints[0] ?? "")?.view;
     this.opened = true;
     this.main.querySelector(".sp-reopen")?.remove();
     if (oldTask) void oldTask.destroy();
@@ -316,6 +333,7 @@ export class SanshoViewer {
     } else {
       this.pdfViewer.currentScaleValue = DEFAULT_SCALE;
     }
+    this.placed = true;
     this.setTool(this.tool);
     this.opts.onDocumentChanged?.(source);
   }
@@ -332,7 +350,7 @@ export class SanshoViewer {
     const cover = this.coverView();
     try {
       const before = this.pdfDocument;
-      await this.open({ ...this.source, data }, loc ?? undefined);
+      await this.show({ ...this.source, data }, loc ?? undefined);
       if (this.pdfDocument !== before) await this.currentPageDrawn(4000);
     } finally {
       cover?.remove();
@@ -402,6 +420,20 @@ export class SanshoViewer {
       const bus = this.eventBus;
       bus.on("pagerendered", on);
     });
+  }
+
+  /** Keep the view position for reloading (see session.ts) and for opening the PDF again. */
+  private savePosition() {
+    // Not while a document is being opened: the view is not where the reader left it yet.
+    if (!this.source || !this.pdfDocument || !this.placed) return;
+    clearTimeout(this.positionTimer);
+    const at = this.currentLocation();
+    if (!at) return;
+    const loc = { ...at, scaleValue: String(this.pdfViewer.currentScaleValue) };
+    if (this.opts.session !== false) rememberLocation(this.source.name, loc);
+    const key = this.pdfDocument.fingerprints[0];
+    if (!key || !this.keepsPosition || SanshoViewer.isChildView()) return;
+    this.previewMemory.set(key, { ...this.previewMemory.get(key), view: loc });
   }
 
   currentLocation(): ViewLocation | null {
@@ -870,18 +902,11 @@ export class SanshoViewer {
       { passive: false },
     );
 
-    // Keep the view position for reloading (see session.ts).
-    if (this.opts.session !== false) {
-      let timer = 0;
-      bus.on("updateviewarea", () => {
-        clearTimeout(timer);
-        timer = window.setTimeout(() => {
-          if (!this.source || !this.pdfDocument) return;
-          const loc = this.currentLocation();
-          if (loc) rememberLocation(this.source.name, { ...loc, scaleValue: String(this.pdfViewer.currentScaleValue) });
-        }, 300);
-      });
-    }
+    bus.on("updateviewarea", () => {
+      clearTimeout(this.positionTimer);
+      this.positionTimer = window.setTimeout(() => this.savePosition(), 300);
+    });
+    window.addEventListener("pagehide", () => this.savePosition());
 
     // pdf.js asks to edit an annotation (double-click on one, or its own toolbar).
     bus.on("switchannotationeditormode", (e: any) => {

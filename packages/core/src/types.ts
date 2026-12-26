@@ -102,8 +102,8 @@ export interface ViewerOptions {
   /** Reopen the remembered document when the viewer starts (default true). */
   restoreOnStart?: boolean;
   /**
-   * Where the reference preview keeps its zoom and size per document. Defaults to
-   * localStorage, shared by pages of the same origin.
+   * Where the preview's zoom and size and the reader's position are kept per document.
+   * Defaults to localStorage, shared by pages of the same origin.
    */
   previewMemory?: PreviewMemory;
   /** Called when the document changes (opened, reloaded, saved). */

@@ -1,12 +1,15 @@
-// What the reference preview remembers per document: the zoom the user chose and the
-// size the window was given. Kept by document fingerprint, so another tab or window
-// showing the same PDF finds it too.
+// What is remembered per document: the zoom the user chose for the reference preview, the
+// size its window was given, and where the reader was. Kept by document fingerprint, so
+// another tab or window showing the same PDF finds it too.
+import type { ViewLocation } from "./types";
 
 export interface PreviewPrefs {
   /** PDF scale chosen with the zoom buttons (absent: fit the page width). */
   scale?: number;
   width?: number;
   height?: number;
+  /** Where the main window was, to start there the next time. */
+  view?: ViewLocation;
 }
 
 export interface PreviewMemory {
@@ -40,7 +43,9 @@ export function localPreviewMemory(): PreviewMemory {
   return {
     get: (key) => {
       const p = read()[key];
-      return p ? { scale: p.scale, width: p.width, height: p.height } : undefined;
+      if (!p) return undefined;
+      const { time: _, ...prefs } = p;
+      return prefs;
     },
     set: (key, prefs) => {
       try {

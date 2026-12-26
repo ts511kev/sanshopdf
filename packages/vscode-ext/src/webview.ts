@@ -15,7 +15,7 @@ const dirs: Record<string, string> = { cMapUrl: "cmaps/", standardFontDataUrl: "
 const workerSource = await (await fetch(`${config.base}pdf.worker.min.mjs`)).text();
 const workerUrl = URL.createObjectURL(new Blob([workerSource], { type: "text/javascript" }));
 
-// The preview's zoom and size live in VS Code's storage, shared by all viewers: the
+// The preview's zoom and size and the reader's position live in VS Code's storage, shared by all viewers: the
 // webview's own storage is not shared between panels.
 const previewPrefs = new Map<string, PreviewPrefs>();
 

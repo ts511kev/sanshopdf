@@ -1,6 +1,6 @@
 # プライバシーポリシー / Privacy Policy
 
-最終更新 / Last updated: 2026-12-22
+最終更新 / Last updated: 2026-12-26
 
 [English](#english)
 
@@ -20,7 +20,7 @@ PDF を表示するために、次の情報を利用者の端末の中だけで�
 | 情報 | 目的 | 保存期間 |
 | --- | --- | --- |
 | 選んだビューア（ブラウザ拡張） | 次回も同じビューアで開く | 拡張を削除するまで |
-| 小窓の倍率と大きさ、PDF を見分ける値 | 同じ PDF で同じ表示にする | 新しい 50 件まで |
+| 小窓の倍率と大きさ、最後に見ていた位置と倍率、PDF を見分ける値 | 同じ PDF で同じ表示にし、続きから開く | 新しい 50 件まで |
 | 開いていた PDF（ファイルへの参照または内容の写し）と表示位置（ブラウザ拡張、単一 HTML 版） | 再読み込みしたときに開き直す | 新しい 8 件まで |
 | PDF を表示しているタブのアドレス（ブラウザ拡張） | ビューアを切り替えたときに開き直す | タブかブラウザを閉じるまで |
 
@@ -52,7 +52,7 @@ To show PDFs, SanshoPDF handles the following on the user's device only:
 | Information | Purpose | Kept |
 | --- | --- | --- |
 | Selected viewer (browser extensions) | Use the same viewer next time | Until the extension is removed |
-| Zoom and size of the preview window, with a value identifying the PDF | Same view for the same PDF | Latest 50 |
+| Zoom and size of the preview window, last position and zoom in the PDF, with a value identifying the PDF | Same view for the same PDF, starting where it was left | Latest 50 |
 | The open PDF (a reference to the file or a copy of its content) and the position in it (browser extensions, HTML edition) | Reopen it after a reload | Latest 8 |
 | Addresses of tabs showing a PDF (browser extensions) | Reopen them when the viewer is switched | Until the tab or the browser is closed |
 
