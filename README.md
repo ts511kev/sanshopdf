@@ -11,7 +11,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2b7a4b" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Chrome%20%2F%20Edge-128%2B-4285F4?logo=googlechrome&logoColor=white" alt="Chrome / Edge 128+">
-  <img src="https://img.shields.io/badge/Firefox-145%2B-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox 145+">
+  <a href="https://addons.mozilla.org/firefox/addon/sanshopdf/"><img src="https://img.shields.io/badge/Firefox-145%2B-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox 145+"></a>
   <a href="https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode"><img src="https://img.shields.io/badge/VS%20Code-1.95%2B-007ACC" alt="VS Code 1.95+"></a>
   <img src="https://img.shields.io/badge/LaTeX-SyncTeX-008080?logo=latex&logoColor=white" alt="LaTeX SyncTeX">
 </p>
@@ -42,7 +42,7 @@
 | --- | --- |
 | 単一HTML | ファイル1つをブラウザで開くだけ。インストール不要・オフライン動作 |
 | Chromium版ブラウザ拡張（Chrome / Edge） | ブラウザで開いたPDFをSanshoPDFで表示 |
-| Firefox版ブラウザ拡張 | ブラウザで開いたPDFをSanshoPDFで表示 |
+| Firefox版ブラウザ拡張 | ブラウザで開いたPDFをSanshoPDFで表示。[Firefox Add-ons](https://addons.mozilla.org/firefox/addon/sanshopdf/) で公開中 |
 | VSCode拡張 | VSCodeでのPDF表示に対応。LaTeXのSyncTeXに対応。[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode) で公開中 |
 
 配布物は [Releases](https://github.com/ts511kev/sanshopdf/releases) からダウンロードできる。
@@ -108,13 +108,9 @@ ChromeでもEdgeでも、まず Releases の `SanshoPDF-chromium-<版>.zip` を�
 
 ### Firefox版ブラウザ拡張
 
-> [!NOTE]
-> Firefox版は、今のところ一時的な読み込みでの利用のみ（Firefoxを終了すると外れる）。Firefoxの通常版は Mozilla の署名がある拡張機能しか常用として入れられないため、Firefox アドオン（addons.mozilla.org）への登録を申請中。
-
-1. アドレスバーに `about:debugging#/runtime/this-firefox` と入力して開く。
-2. 「一時的なアドオンを読み込む」を押し、Releases の `SanshoPDF-firefox-<版>.zip` を選ぶ。
-3. ツールバーのパズルのアイコン（拡張機能）から SanshoPDF をピン留めしておくと、ボタンをすぐ押せる。
-4. SanshoPDF のメニューに「すべてのWebサイトへのアクセスを許可してください」と出たときは、「アクセスを許可」を押す。
+1. [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/sanshopdf/) を Firefox で開き、「Firefox へ追加」を押す。
+2. ツールバーのパズルのアイコン（拡張機能）から SanshoPDF をピン留めしておくと、ボタンをすぐ押せる。
+3. SanshoPDF のメニューに「すべてのWebサイトへのアクセスを許可してください」と出たときは、「アクセスを許可」を押す。
 
 使い方は Chromium版と同じ。ただし Firefoxでは拡張機能がパソコン内のファイルを読めないため、パソコン内のPDF（`file://`）は Firefox標準のビューアで開く。SanshoPDFで読みたいときは、SanshoPDFの「開く」ボタンを使うか、ファイルをビューアにドラッグする。
 
