@@ -11,19 +11,21 @@ let refused = false;
 
 async function allowed(): Promise<boolean> {
   if (refused) return false;
+  let ok: boolean;
   try {
     // First thing in the click: Firefox only asks while handling one. Resolves at once if
     // the permission was granted before.
-    const ok = await ext.permissions.request(PERMISSION);
+    ok = await ext.permissions.request(PERMISSION);
     refused = !ok;
-    if (!ok) return false;
-    // Right after the permission is granted, the API may take a moment to appear.
-    for (let i = 0; i < 40 && !ext.downloads; i++) await new Promise((r) => setTimeout(r, 50));
-    return !!ext.downloads;
   } catch (e) {
+    // Could not ask; it may have been granted before, also on the add-on's settings page.
     console.warn("SanshoPDF: could not ask for the downloads permission", e);
-    return false;
+    ok = await ext.permissions.contains(PERMISSION);
   }
+  if (!ok) return false;
+  // Right after the permission is granted, the API may take a moment to appear.
+  for (let i = 0; i < 40 && !ext.downloads; i++) await new Promise((r) => setTimeout(r, 50));
+  return !!ext.downloads;
 }
 
 /** A name the downloads API accepts. */
