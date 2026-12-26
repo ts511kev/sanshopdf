@@ -152,6 +152,10 @@ npm run build
 | [@vscode/vsce](https://github.com/microsoft/vscode-vsce)（開発時のみ） | MIT |
 | [@types/vscode](https://github.com/DefinitelyTyped/DefinitelyTyped)（開発時のみ） | MIT |
 
+## 不具合と脆弱性の報告
+
+不具合の報告や要望は [Issues](https://github.com/ts511kev/sanshopdf/issues) へ。安全上の問題は Issues には書かず、[セキュリティポリシー](SECURITY.md#日本語)にある非公開の方法で報告する。
+
 ## ライセンス
 
 [MIT License](LICENSE)

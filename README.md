@@ -155,6 +155,10 @@ npm run build
 | [@vscode/vsce](https://github.com/microsoft/vscode-vsce) (development only) | MIT |
 | [@types/vscode](https://github.com/DefinitelyTyped/DefinitelyTyped) (development only) | MIT |
 
+## Feedback and security
+
+Report bugs and send requests in [Issues](https://github.com/ts511kev/sanshopdf/issues). For security problems, do not use Issues; see the [security policy](SECURITY.md) for how to report them privately.
+
 ## License
 
 [MIT License](LICENSE)
