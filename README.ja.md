@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2b7a4b" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/Chrome%20%2F%20Edge-128%2B-4285F4?logo=googlechrome&logoColor=white" alt="Chrome / Edge 128+">
+  <a href="https://chromewebstore.google.com/detail/sanshopdf/ciladjcfhnkocgkcnigdeopokljcipbb"><img src="https://img.shields.io/badge/Chrome%20%2F%20Edge-128%2B-4285F4?logo=googlechrome&logoColor=white" alt="Chrome / Edge 128+"></a>
   <a href="https://addons.mozilla.org/firefox/addon/sanshopdf/"><img src="https://img.shields.io/badge/Firefox-145%2B-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox 145+"></a>
   <a href="https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode"><img src="https://img.shields.io/badge/VS%20Code-1.95%2B-007ACC" alt="VS Code 1.95+"></a>
   <img src="https://img.shields.io/badge/LaTeX-SyncTeX-008080?logo=latex&logoColor=white" alt="LaTeX SyncTeX">
@@ -45,7 +45,7 @@
 | 形 | 使い方 |
 | --- | --- |
 | 単一HTML | ファイル1つをブラウザで開くだけ。インストール不要・オフライン動作 |
-| Chromium版ブラウザ拡張（Chrome / Edge） | ブラウザで開いたPDFをSanshoPDFで表示 |
+| Chromium版ブラウザ拡張（Chrome / Edge） | ブラウザで開いたPDFをSanshoPDFで表示。[Chrome ウェブストア](https://chromewebstore.google.com/detail/sanshopdf/ciladjcfhnkocgkcnigdeopokljcipbb) で公開中 |
 | Firefox版ブラウザ拡張 | ブラウザで開いたPDFをSanshoPDFで表示。[Firefox Add-ons](https://addons.mozilla.org/firefox/addon/sanshopdf/) で公開中 |
 | VSCode拡張 | VSCodeでのPDF表示に対応。LaTeXのSyncTeXに対応。[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode) で公開中 |
 
@@ -89,21 +89,21 @@ Releases の `SanshoPDF-<版>.html` をブラウザで開くだけ。
 
 ### Chromium版ブラウザ拡張
 
-ChromeでもEdgeでも、まず Releases の `SanshoPDF-chromium-<版>.zip` を、どこでもいいが消さない場所に展開しておく。
-
 #### Chrome
 
-1. アドレスバーに `chrome://extensions` と入力して開き、右上の「デベロッパー モード」をオンにする。
-2. 「パッケージ化されていない拡張機能を読み込む」を押し、展開したフォルダを選択。
-3. パソコン内のPDF（`file://`）を開くには、SanshoPDF の「詳細」を開き、「ファイルの URL へのアクセスを許可する」をオンにする。
-4. ツールバーのパズルのアイコン（拡張機能）から SanshoPDF をピン留めしておくと、ボタンをすぐ押せる。
+1. [Chrome ウェブストア](https://chromewebstore.google.com/detail/sanshopdf/ciladjcfhnkocgkcnigdeopokljcipbb) を Chrome で開き、「Chrome に追加」を押す。
+2. パソコン内のPDF（`file://`）を開くには、`chrome://extensions` で SanshoPDF の「詳細」を開き、「ファイルの URL へのアクセスを許可する」をオンにする。
+3. ツールバーのパズルのアイコン（拡張機能）から SanshoPDF をピン留めしておくと、ボタンをすぐ押せる。
 
 #### Edge
 
-1. アドレスバーに `edge://extensions` と入力して開き、左側の「開発者モード」をオンにする。
-2. 「展開して読み込み」を押し、展開したフォルダを選択。
-3. パソコン内のPDF（`file://`）を開くには、SanshoPDF の「詳細」を開き、「ファイルの URL へのアクセスを許可する」をオンにする。
-4. ツールバーのパズルのアイコン（拡張機能）で、SanshoPDF の「ツールバーに表示」をオンにしておくと、ボタンをすぐ押せる。
+1. [Chrome ウェブストア](https://chromewebstore.google.com/detail/sanshopdf/ciladjcfhnkocgkcnigdeopokljcipbb) を Edge で開く。ページの上部に、他のストアからの拡張機能を許可するかを尋ねる表示が出たら許可し、追加のボタンを押す。
+2. パソコン内のPDF（`file://`）を開くには、`edge://extensions` で SanshoPDF の「詳細」を開き、「ファイルの URL へのアクセスを許可する」をオンにする。
+3. ツールバーのパズルのアイコン（拡張機能）で、SanshoPDF の「ツールバーに表示」をオンにしておくと、ボタンをすぐ押せる。
+
+#### Releases からのインストール
+
+ストアにまだない版を使うときは、Releases の `SanshoPDF-chromium-<版>.zip` を、どこでもいいが消さない場所に展開する。`chrome://extensions` または `edge://extensions` で「デベロッパー モード」（Edge では「開発者モード」）をオンにし、「パッケージ化されていない拡張機能を読み込む」（Edge では「展開して読み込み」）から、そのフォルダを選択する。二重にならないように、ストア版は先に削除しておく。
 
 #### 使い方（共通）
 
