@@ -5,7 +5,11 @@
 <h1 align="center">SanshoPDF</h1>
 
 <p align="center">
-  参照先をプレビューしながら読める PDF ビューア
+  A PDF viewer that previews references as you read
+</p>
+
+<p align="center">
+  <b>English</b> | <a href="README.ja.md">日本語</a>
 </p>
 
 <p align="center">
@@ -17,136 +21,139 @@
 </p>
 
 <p align="center">
-  <a href="https://ts511kev.github.io/sanshopdf/"><b>ブラウザで試す</b></a>
+  <a href="https://ts511kev.github.io/sanshopdf/"><b>Try it in your browser</b></a>
   ·
-  <a href="https://github.com/ts511kev/sanshopdf/releases/latest"><b>ダウンロード</b></a>
+  <a href="https://github.com/ts511kev/sanshopdf/releases/latest"><b>Download</b></a>
   ·
-  <a href="#インストール">インストール</a>
+  <a href="#installation">Installation</a>
   ·
-  <a href="#機能">機能</a>
+  <a href="#features">Features</a>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/preview-dark.jpg">
-    <img src="docs/images/preview-light.jpg" width="860" alt="式への参照にマウスを乗せると、式と図が小窓に表示される">
+    <img src="docs/images/preview-light.jpg" width="860" alt="Hovering over a reference to an equation shows the equation and a figure in a small window">
   </picture>
 </p>
 
-参照リンクをプレビューしながら読むためのPDFビューア。文書内のリンクにマウスオーバーすると、参照先（図・式・文献など）を小窓でプレビューする。
-本当に自分の都合に合わせたツールであり、生成AIを活用して作っている。
+SanshoPDF is a PDF viewer for reading with link previews. Hover over a link inside a document, and its target (a figure, an equation, a citation and so on) appears in a small window.
+It is very much a tool made to suit my own needs, and it is built with the help of generative AI.
 
-現時点で、次の4つの方式で提供中。
+It is currently available in four editions.
 
-| 形 | 使い方 |
+| Edition | How it works |
 | --- | --- |
-| 単一HTML | ファイル1つをブラウザで開くだけ。インストール不要・オフライン動作 |
-| Chromium版ブラウザ拡張（Chrome / Edge） | ブラウザで開いたPDFをSanshoPDFで表示 |
-| Firefox版ブラウザ拡張 | ブラウザで開いたPDFをSanshoPDFで表示。[Firefox Add-ons](https://addons.mozilla.org/firefox/addon/sanshopdf/) で公開中 |
-| VSCode拡張 | VSCodeでのPDF表示に対応。LaTeXのSyncTeXに対応。[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode) で公開中 |
+| Single HTML file | Just open one file in a browser. Nothing to install, works offline |
+| Chromium extension (Chrome / Edge) | Shows PDFs opened in the browser in SanshoPDF |
+| Firefox extension | Shows PDFs opened in the browser in SanshoPDF. Available from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/sanshopdf/) |
+| VS Code extension | Shows PDFs in VS Code, with SyncTeX support for LaTeX. Available from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode) |
 
-配布物は [Releases](https://github.com/ts511kev/sanshopdf/releases) からダウンロードできる。
+All files can be downloaded from [Releases](https://github.com/ts511kev/sanshopdf/releases). The interface is available in English and Japanese, and follows the language of your browser or VS Code.
 
-## 機能
+## Features
 
-- **リンクプレビュー**
-  基本的な機能。文書内リンクにマウスを乗せると、リンク先を小窓で表示する。
-  小窓はドラッグで移動・大きさ変更ができ、動かすかピンのボタンで固定すると、自動で消えなくなる。
-  小窓の中のリンクからも、次の小窓を開ける。
-  小窓からは、本文の該当箇所へのジャンプ、別タブや別ウィンドウ。
-  ツールバーのボタンで、プレビューを出さないようにもできる。
-- **読んでいた位置の記憶**
-  同じPDFを開き直すと、前回の位置から始まる。
-- **見開き表示**
-  2ページを左右に並べて表示する。最初のページ（表紙）だけを1ページにもできる。
-- **ページの回転**
-  表示を90度ずつ回す。横向きの表やスキャンしたPDFに。
-- **リンク枠**
-リンクを枠で囲む。一般的なビューアにもよくある機能。
-- **ダークモード**
-雑に色を反転して色調をいじるだけ。
-- **LaTeX `animate` パッケージ対応**
-LaTeXのanimateパッケージで作成した動画を表示できる。本ツールの趣旨と全く関係ないが、趣味で追加。
-- **SyncTeX**：.texファイルとPDFファイルの対応箇所間で互いに移動可能。
+- **Link previews**
+  The main feature. Hover over a link inside the document to see its target in a small window.
+  Drag the window to move or resize it. Moving it or pressing the pin button keeps it open.
+  Links inside the window open further previews.
+  From the window you can jump to the target in the document, or open it in a new tab or window.
+  A toolbar button turns the previews off.
+- **Reading position**
+  Opening the same PDF again starts where you left off.
+- **Two-page view**
+  Shows two pages side by side. The first page (the cover) can also stand alone.
+- **Page rotation**
+  Turns the view in steps of 90 degrees, for wide tables and scanned PDFs.
+- **Link frames**
+  Draws a frame around each link, as many viewers do.
+- **Dark mode**
+  Simply inverts the colors and adjusts the tone.
+- **LaTeX `animate` package**
+  Plays animations made with the LaTeX animate package. It has nothing to do with the purpose of this tool; I added it for fun.
+- **SyncTeX** (VS Code extension)
+  Jumps between matching places in the .tex file and the PDF.
 
-操作方法とショートカットの一覧は、「？」ボタンから参照可。
+The "?" button lists all controls and shortcuts.
 
-## 必要なもの
+## Requirements
 
-- Chromium版ブラウザ拡張: Chrome / Edge 128 以降
-- Firefox版ブラウザ拡張: Firefox 145 以降
-- VSCode拡張: VS Code 1.95 以降
+- Chromium extension: Chrome / Edge 128 or later
+- Firefox extension: Firefox 145 or later
+- VS Code extension: VS Code 1.95 or later
 
-## インストール
+## Installation
 
-### 単一HTML
+### Single HTML file
 
-Releases の `SanshoPDF-<版>.html` をブラウザで開くだけ。
+Open `SanshoPDF-<version>.html` from Releases in a browser. That is all.
 
-### Chromium版ブラウザ拡張
+### Chromium extension
 
-ChromeでもEdgeでも、まず Releases の `SanshoPDF-chromium-<版>.zip` を、どこでもいいが消さない場所に展開しておく。
+For both Chrome and Edge, first extract `SanshoPDF-chromium-<version>.zip` from Releases to a folder that you will keep.
 
 #### Chrome
 
-1. アドレスバーに `chrome://extensions` と入力して開き、右上の「デベロッパー モード」をオンにする。
-2. 「パッケージ化されていない拡張機能を読み込む」を押し、展開したフォルダを選択。
-3. パソコン内のPDF（`file://`）を開くには、SanshoPDF の「詳細」を開き、「ファイルの URL へのアクセスを許可する」をオンにする。
-4. ツールバーのパズルのアイコン（拡張機能）から SanshoPDF をピン留めしておくと、ボタンをすぐ押せる。
+1. Enter `chrome://extensions` in the address bar and turn on "Developer mode" at the top right.
+2. Press "Load unpacked" and select the extracted folder.
+3. To open PDFs on your computer (`file://`), open "Details" of SanshoPDF and turn on "Allow access to file URLs".
+4. Pin SanshoPDF from the puzzle icon (Extensions) in the toolbar to keep its button at hand.
 
 #### Edge
 
-1. アドレスバーに `edge://extensions` と入力して開き、左側の「開発者モード」をオンにする。
-2. 「展開して読み込み」を押し、展開したフォルダを選択。
-3. パソコン内のPDF（`file://`）を開くには、SanshoPDF の「詳細」を開き、「ファイルの URL へのアクセスを許可する」をオンにする。
-4. ツールバーのパズルのアイコン（拡張機能）で、SanshoPDF の「ツールバーに表示」をオンにしておくと、ボタンをすぐ押せる。
+1. Enter `edge://extensions` in the address bar and turn on "Developer mode" on the left.
+2. Press "Load unpacked" and select the extracted folder.
+3. To open PDFs on your computer (`file://`), open "Details" of SanshoPDF and turn on "Allow access to file URLs".
+4. Turn on "Show in toolbar" for SanshoPDF from the puzzle icon (Extensions) in the toolbar to keep its button at hand.
 
-#### 使い方（共通）
+#### How to use (Chrome and Edge)
 
-ツールバーの SanshoPDF のボタンから、ブラウザ標準のビューアと SanshoPDF を切り替え可能。
-同じメニューの「空のビューアを開く」から、PDFを開いていない SanshoPDF を新しいタブ・新しいウィンドウ・このウィンドウ（今のタブ）で開ける。ビューアの選択に関係なく、開くのは SanshoPDF である。
+The SanshoPDF button in the toolbar switches between the browser's built-in viewer and SanshoPDF.
+"Open an empty viewer" in the same menu opens SanshoPDF without a PDF in a new tab, a new window or this window (the current tab). It always opens SanshoPDF, whichever viewer is selected.
 
-### Firefox版ブラウザ拡張
+### Firefox extension
 
-1. [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/sanshopdf/) を Firefox で開き、「Firefox へ追加」を押す。
-2. ツールバーのパズルのアイコン（拡張機能）から SanshoPDF をピン留めしておくと、ボタンをすぐ押せる。
-3. SanshoPDF のメニューに「すべてのWebサイトへのアクセスを許可してください」と出たときは、「アクセスを許可」を押す。
+1. Open [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/sanshopdf/) in Firefox and press "Add to Firefox".
+2. Pin SanshoPDF from the puzzle icon (Extensions) in the toolbar to keep its button at hand.
+3. If the SanshoPDF menu asks you to allow access to all websites, press "Allow access".
 
-使い方は Chromium版と同じ。ただし Firefoxでは拡張機能がパソコン内のファイルを読めないため、パソコン内のPDF（`file://`）は Firefox標準のビューアで開く。SanshoPDFで読みたいときは、SanshoPDFの「開く」ボタンを使うか、ファイルをビューアにドラッグする。
+It works the same way as the Chromium extension, except that Firefox does not let extensions read files on your computer. PDFs on your computer (`file://`) therefore open in Firefox's built-in viewer. To read one in SanshoPDF, use SanshoPDF's Open button or drag the file onto the viewer.
 
-### VSCode拡張のインストール
+### VS Code extension
 
-[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode) からインストールする。VS Codeの拡張機能ビューで「SanshoPDF」を検索してもよい。
+Install it from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode), or search for "SanshoPDF" in the Extensions view of VS Code.
 
-## ビルド
-Node.jsが必要。
+## Build
+
+Node.js is required.
 
 ```powershell
 npm install
 ```
 
-ビルド（配布物は `release/<版>/` にできる）:
+Build all editions (the files are written to `release/<version>/`):
+
 ```powershell
 npm run build
 ```
 
-## 使用している外部モジュール
+## Third-party modules
 
-| モジュール | ライセンス |
+| Module | License |
 | --- | --- |
-| [PDF.js](https://mozilla.github.io/pdf.js/)（pdfjs-dist） | Apache-2.0 |
-| [Adobe CMaps](https://github.com/adobe-type-tools/cmap-resources)（PDF.js 同梱） | BSD-3-Clause |
-| [Foxit 標準フォント](https://pdfium.googlesource.com/pdfium/)（PDF.js 同梱） | BSD-3-Clause |
-| [OpenJPEG](https://github.com/uclouvain/openjpeg)（PDF.js 同梱） | BSD-2-Clause |
-| [PDFium の JBIG2 デコーダ](https://pdfium.googlesource.com/pdfium/)（PDF.js 同梱） | BSD-3-Clause, Apache-2.0 |
-| [qcms](https://github.com/FirefoxGraphics/qcms)（PDF.js 同梱） | MIT |
-| CGATS001Compat ICC プロファイル（PDF.js 同梱） | CC0-1.0 |
-| [esbuild](https://esbuild.github.io/)（開発時のみ） | MIT |
-| [TypeScript](https://www.typescriptlang.org/)（開発時のみ） | Apache-2.0 |
-| [@vscode/vsce](https://github.com/microsoft/vscode-vsce)（開発時のみ） | MIT |
-| [@types/vscode](https://github.com/DefinitelyTyped/DefinitelyTyped)（開発時のみ） | MIT |
+| [PDF.js](https://mozilla.github.io/pdf.js/) (pdfjs-dist) | Apache-2.0 |
+| [Adobe CMaps](https://github.com/adobe-type-tools/cmap-resources) (bundled with PDF.js) | BSD-3-Clause |
+| [Foxit standard fonts](https://pdfium.googlesource.com/pdfium/) (bundled with PDF.js) | BSD-3-Clause |
+| [OpenJPEG](https://github.com/uclouvain/openjpeg) (bundled with PDF.js) | BSD-2-Clause |
+| [PDFium JBIG2 decoder](https://pdfium.googlesource.com/pdfium/) (bundled with PDF.js) | BSD-3-Clause, Apache-2.0 |
+| [qcms](https://github.com/FirefoxGraphics/qcms) (bundled with PDF.js) | MIT |
+| CGATS001Compat ICC profile (bundled with PDF.js) | CC0-1.0 |
+| [esbuild](https://esbuild.github.io/) (development only) | MIT |
+| [TypeScript](https://www.typescriptlang.org/) (development only) | Apache-2.0 |
+| [@vscode/vsce](https://github.com/microsoft/vscode-vsce) (development only) | MIT |
+| [@types/vscode](https://github.com/DefinitelyTyped/DefinitelyTyped) (development only) | MIT |
 
-## ライセンス
+## License
 
 [MIT License](LICENSE)
 
