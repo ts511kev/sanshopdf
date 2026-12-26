@@ -327,6 +327,7 @@ export class SanshoViewer {
     await pagesInit;
     if (this.pdfDocument !== doc) return;
     this.setSpread(location?.spread ?? "single");
+    this.setRotation(location?.rotation ?? 0);
     void this.currentPageDrawn(3000).then(() => {
       if (this.pdfDocument === doc) this.showLoading(false);
     });
@@ -341,6 +342,21 @@ export class SanshoViewer {
     this.placed = true;
     this.setTool(this.tool);
     this.opts.onDocumentChanged?.(source);
+  }
+
+  /**
+   * pdf.js takes every page to be as large as the first until it has read them all, so in
+   * a document of mixed sizes the position shifts then: go to `location` once more, unless
+   * the reader has started to move.
+   */
+  private settle(doc: pdfjsLib.PDFDocumentProxy, location: ViewLocation) {
+    const moves = new AbortController();
+    for (const type of ["wheel", "pointerdown", "keydown"])
+      this.root.addEventListener(type, () => moves.abort(), { capture: true, passive: true, signal: moves.signal });
+    void this.pdfViewer.pagesPromise?.then(() => {
+      if (!moves.signal.aborted && this.pdfDocument === doc && !this.pdfViewer.hasEqualPageSizes) this.goTo(location);
+      moves.abort();
+    });
   }
 
   /** Re-open the current document from new bytes, keeping the view position. */
@@ -446,11 +462,12 @@ export class SanshoViewer {
     const pageNumber = this.pdfViewer.currentPageNumber;
     const view = this.pdfViewer.getPageView(pageNumber - 1);
     const spread = this.spread === "single" ? undefined : this.spread;
-    if (!view?.viewport) return { page: pageNumber, scale: this.pdfViewer.currentScale, spread };
+    const layout = { spread, rotation: this.rotation || undefined };
+    if (!view?.viewport) return { page: pageNumber, scale: this.pdfViewer.currentScale, ...layout };
     const rect = view.div.getBoundingClientRect();
     const crect = this.container.getBoundingClientRect();
     const [left, top] = view.viewport.convertToPdfPoint(crect.left - rect.left, crect.top - rect.top);
-    return { page: pageNumber, left, top, scale: this.pdfViewer.currentScale, spread };
+    return { page: pageNumber, left, top, scale: this.pdfViewer.currentScale, ...layout };
   }
 
   goTo(loc: ViewLocation) {
@@ -486,6 +503,8 @@ export class SanshoViewer {
         style: `position:absolute;left:${vx - 14}px;top:${vy - 14}px;width:28px;height:28px;border-radius:50%;border:3px solid #d97757;z-index:9;pointer-events:none;transition:opacity 1.2s;`,
       });
       v.div.append(mark);
+      // On turned pages the line is a column, which the scrolling above does not look for.
+      if (this.rotation) mark.scrollIntoView({ block: "center", inline: "center" });
       setTimeout(() => (mark.style.opacity = "0"), 900);
       setTimeout(() => mark.remove(), 2200);
     });
@@ -526,6 +545,7 @@ export class SanshoViewer {
     el.zoomIn = iconButton("zoomIn", t("zoomIn"), () => this.zoom(1));
     el.zoomReset = iconButton("zoomReset", t("zoomReset"), () => this.resetZoom());
 
+    el.rotate = iconButton("rotate", t("rotate"), () => this.setRotation(this.rotation + 90));
     el.spread = iconButton("spread", t("spread"), () => this.nextSpread());
 
     const tools: Tool[] = ["select", "text", "marker", "pen"];
@@ -570,8 +590,7 @@ export class SanshoViewer {
       fileGroup,
       [el.back, el.forward],
       [el.prevPage, el.pageInput, el.pageCount, el.nextPage],
-      [el.zoomOut, el.zoomLabel, el.zoomIn, el.zoomReset],
-      [el.spread],
+      [el.zoomOut, el.zoomLabel, el.zoomIn, el.zoomReset, el.spread, el.rotate],
       toolGroup,
     ].filter((g) => g.length);
     const bar = h("div", { class: "sp-toolbar", role: "toolbar" });
@@ -701,6 +720,18 @@ export class SanshoViewer {
 
   resetZoom() {
     if (this.pdfDocument) this.pdfViewer.currentScaleValue = DEFAULT_SCALE;
+  }
+
+  /** Degrees the reader has turned the pages clockwise. Only the view: printing and saving ignore it. */
+  get rotation(): number {
+    return this.pdfViewer.pagesRotation;
+  }
+
+  private setRotation(degrees: number) {
+    const page = this.pdfViewer.currentPageNumber;
+    this.pdfViewer.pagesRotation = degrees % 360;
+    // The pages have new heights: go back to the one that was being read.
+    if (this.pdfDocument) this.pdfViewer.currentPageNumber = page;
   }
 
   get spread(): Spread {
@@ -896,7 +927,7 @@ export class SanshoViewer {
       this.main.append(el);
     }
     el?.classList.toggle("sp-hidden", !on);
-    const needDoc = ["save", "saveAs", "print", "back", "forward", "prevPage", "nextPage", "zoomIn", "zoomOut", "zoomReset", "zoomLabel", "spread"];
+    const needDoc = ["save", "saveAs", "print", "back", "forward", "prevPage", "nextPage", "zoomIn", "zoomOut", "zoomReset", "zoomLabel", "spread", "rotate"];
     for (const k of needDoc) (this.el[k] as HTMLButtonElement).disabled = on;
   }
 
@@ -907,6 +938,10 @@ export class SanshoViewer {
     bus.on("pagechanging", (e: any) => {
       (this.el.pageInput as HTMLInputElement).value = String(e.pageNumber);
       this.sidebar.setCurrentPage(e.pageNumber);
+    });
+    bus.on("rotationchanging", () => {
+      this.sidebar.refreshThumbs();
+      this.preview.turned();
     });
     bus.on("annotationlayerrendered", (e: any) => {
       fixAnnotationIcons(e.source?.div ?? this.container);

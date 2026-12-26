@@ -2,7 +2,7 @@
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import { enableAutoscroll } from "./autoscroll";
 import { h, iconButton, clamp } from "./dom";
-import { getPageSizes, type PageSize } from "./page-sizes";
+import { getPageSizes, turnedSize, turnedViewport, type PageSize } from "./page-sizes";
 import type { SanshoViewer } from "./viewer";
 import type { DestLabel, ViewLocation } from "./types";
 import type { PreviewPrefs } from "./preview-memory";
@@ -109,6 +109,12 @@ export class PreviewManager {
     this.off = off;
     this.hoverLink = null;
     if (off) this.closeUnpinned();
+  }
+
+  /** The reader turned the pages: turn those in the windows that stay open as well. */
+  turned() {
+    this.closeUnpinned();
+    for (const w of this.windows) void w.turn();
   }
 
   closeAll() {
@@ -276,7 +282,8 @@ class PreviewWindow {
   private sizes: PageSize[] = [];
   private scale = 1; // PDF scale (1 = 100%)
   private defaultScale = 1;
-  private rendered = new Map<number, number>(); // pageIndex -> scale it was rendered at
+  private turnedBy = 0; // degrees the reader has turned the pages
+  private rendered = new Map<number, string>(); // pageIndex -> look it was rendered with
   private renderTasks = new Map<number, any>();
   private linked = new Set<number>(); // pages whose links are in place
   private dwellTimer = 0;
@@ -388,11 +395,9 @@ class PreviewWindow {
   }
 
   private async init() {
-    this.sizes = await getPageSizes(this.doc);
+    const sizes = await getPageSizes(this.doc);
     if (this.closed) return;
-    const tp = this.sizes[this.target.pageIndex];
-    const avail = this.scroll.clientWidth - 16;
-    this.defaultScale = clamp(avail / (tp.width * CSS_UNITS), 0.1, 4);
+    this.setSizes(sizes);
     this.scale = this.prefs().scale ?? this.defaultScale;
     this.pageEls = this.sizes.map((_, i) => h("div", { class: "sp-pv-page", "data-index": i }));
     this.pagesEl.replaceChildren(...this.pageEls);
@@ -404,6 +409,46 @@ class PreviewWindow {
     const to = Math.min(this.sizes.length - 1, this.target.pageIndex + INITIAL_RANGE);
     for (let i = from; i <= to; i++) void this.renderPage(i);
     this.updateLabels();
+  }
+
+  private setSizes(sizes: PageSize[]) {
+    this.turnedBy = this.viewer.rotation;
+    this.sizes = sizes.map((s) => turnedSize(s, this.turnedBy));
+    const avail = this.scroll.clientWidth - 16;
+    this.defaultScale = clamp(avail / (this.sizes[this.target.pageIndex].width * CSS_UNITS), 0.1, 4);
+  }
+
+  private viewport(page: PDFPageProxy, scale: number) {
+    return turnedViewport(page, scale, this.turnedBy);
+  }
+
+  /** The zoom and rotation pages are drawn with now. */
+  private get look() {
+    return `${this.scale}/${this.turnedBy}`;
+  }
+
+  /** Follow the main window's rotation, staying on the same page. */
+  async turn() {
+    const sizes = await getPageSizes(this.doc);
+    if (this.closed || !this.pageEls.length || this.turnedBy === this.viewer.rotation) return;
+    const i = this.currentIndex();
+    const fitted = this.scale === this.defaultScale;
+    this.setSizes(sizes);
+    if (fitted) this.scale = this.defaultScale;
+    this.dropDrawings();
+    this.linked.clear();
+    for (const el of this.pageEls) el.replaceChildren();
+    this.layout();
+    void this.placeMarker();
+    this.scroll.scrollTop = this.pageEls[i].offsetTop - 6;
+    this.renderVisible();
+    this.updateLabels();
+  }
+
+  private dropDrawings() {
+    for (const task of this.renderTasks.values()) task.cancel();
+    this.renderTasks.clear();
+    this.rendered.clear();
   }
 
   private layout() {
@@ -421,8 +466,8 @@ class PreviewWindow {
     const el = this.pageEls[pageIndex];
     if (top == null) return el.offsetTop;
     const page = await this.doc.getPage(pageIndex + 1);
-    const vp = page.getViewport({ scale: this.scale * CSS_UNITS });
-    const [, y] = vp.convertToViewportPoint(0, top);
+    const vp = this.viewport(page, this.scale * CSS_UNITS);
+    const [, y] = vp.convertToViewportPoint(this.target.left ?? 0, top);
     return el.offsetTop + y;
   }
 
@@ -494,14 +539,14 @@ class PreviewWindow {
   }
 
   private async renderPage(i: number) {
-    if (this.closed || this.rendered.get(i) === this.scale) return;
+    const look = this.look;
+    if (this.closed || this.rendered.get(i) === look) return;
     this.renderTasks.get(i)?.cancel();
-    const scale = this.scale;
-    this.rendered.set(i, scale);
+    this.rendered.set(i, look);
     const page = await this.doc.getPage(i + 1);
-    if (this.closed || this.scale !== scale) return;
+    if (this.closed || this.look !== look) return;
     const ratio = window.devicePixelRatio || 1;
-    const vp = page.getViewport({ scale: scale * CSS_UNITS * ratio });
+    const vp = this.viewport(page, this.scale * CSS_UNITS * ratio);
     const canvas = h("canvas");
     canvas.width = Math.round(vp.width);
     canvas.height = Math.round(vp.height);
@@ -510,12 +555,12 @@ class PreviewWindow {
     try {
       await task.promise;
     } catch {
-      if (this.rendered.get(i) === scale) this.rendered.delete(i);
+      if (this.rendered.get(i) === look) this.rendered.delete(i);
       return;
     } finally {
       if (this.renderTasks.get(i) === task) this.renderTasks.delete(i);
     }
-    if (this.closed || this.scale !== scale) return;
+    if (this.closed || this.look !== look) return;
     const el = this.pageEls[i];
     el.querySelector("canvas")?.remove();
     el.prepend(canvas);
@@ -527,7 +572,8 @@ class PreviewWindow {
     if (this.linked.has(i)) return;
     this.linked.add(i);
     const { linkService } = this.viewer;
-    const vp = page.getViewport({ scale: 1 });
+    const turn = this.turnedBy;
+    const vp = this.viewport(page, 1);
     const links: HTMLElement[] = [];
     for (const n of await page.getAnnotations().catch(() => [])) {
       if (n.subtype !== "Link" || !(n.dest || n.url)) continue;
@@ -549,7 +595,7 @@ class PreviewWindow {
       });
       links.push(a);
     }
-    if (!this.closed) this.pageEls[i].append(...links);
+    if (!this.closed && turn === this.turnedBy) this.pageEls[i].append(...links);
   }
 
   private prefs(): PreviewPrefs {
@@ -575,9 +621,7 @@ class PreviewWindow {
     const cy = this.scroll.scrollTop + this.scroll.clientHeight / 2;
     const cx = this.scroll.scrollLeft + this.scroll.clientWidth / 2;
     this.scale = s;
-    for (const task of this.renderTasks.values()) task.cancel();
-    this.renderTasks.clear();
-    this.rendered.clear();
+    this.dropDrawings();
     this.layout();
     void this.placeMarker();
     this.scroll.scrollTop = cy * ratio - this.scroll.clientHeight / 2;
@@ -705,11 +749,11 @@ class PreviewWindow {
     const i = this.currentIndex();
     const el = this.pageEls[i];
     const page = await this.doc.getPage(i + 1);
-    const vp = page.getViewport({ scale: this.scale * CSS_UNITS });
+    const vp = this.viewport(page, this.scale * CSS_UNITS);
     const x = this.scroll.scrollLeft - el.offsetLeft;
     const y = this.scroll.scrollTop - el.offsetTop;
     const [left, top] = vp.convertToPdfPoint(Math.max(0, x), Math.max(0, y));
-    return { page: i + 1, left, top, scale: this.scale };
+    return { page: i + 1, left, top, scale: this.scale, rotation: this.turnedBy || undefined };
   }
 
   private async jump() {

@@ -60,6 +60,7 @@ const MAIN_HELP: HelpSection[] = [
       { icon: "zoomIn", name: "zoomIn", desc: "helpZoomIn", keys: "Ctrl++" },
       { icon: "zoomReset", name: "zoomReset", desc: "helpZoomReset", keys: "Ctrl+0" },
       { icon: "spread", name: "spread", desc: "helpSpread" },
+      { icon: "rotate", name: "rotate", desc: "helpRotate" },
       { icon: "previewOff", name: "previewOff", desc: "helpPreviewOff", feature: "previewOff" },
       { icon: "linkFrames", name: "linkFrames", desc: "helpLinkFrames", feature: "linkFrames" },
       { icon: "dark", name: "dark", desc: "helpDark", feature: "dark" },

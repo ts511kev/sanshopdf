@@ -21,6 +21,8 @@ export const icons = {
   zoomIn: magnifier(`<path d="M10.5 7.5v6M7.5 10.5h6"/>`),
   zoomOut: magnifier(`<path d="M7.5 10.5h6"/>`),
   zoomReset: magnifier(`<ellipse cx="10.5" cy="10.5" rx="2" ry="3"/>`),
+  // A page and an arrow turning it clockwise.
+  rotate: svg(`<rect x="3" y="10" width="10.5" height="11" rx="1.2"/><path d="M8.5 5H12a6.5 6.5 0 0 1 6.5 6.5V16"/><path d="m15.3 13 3.2 3.2 3.2-3.2"/>`),
   // An open book; with a "1" on its right page when the first page stands alone.
   spread: svg(BOOK),
   spreadCover: svg(`${BOOK}<path d="m15.4 11 1.5-1.1v5"/>`),

@@ -51,6 +51,8 @@ export interface ViewLocation {
   scaleValue?: string;
   /** How the pages are laid out (absent: "single"). */
   spread?: Spread;
+  /** Degrees the pages are turned clockwise (absent: 0). */
+  rotation?: number;
 }
 
 /** One page after another, two side by side, or the same with the first page on its own. */

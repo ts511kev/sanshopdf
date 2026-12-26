@@ -87,6 +87,9 @@
   border-radius: 1px;
   background: var(--sp-border);
 }
+.sp-toolbar > .sp-sep {
+  margin-inline: 5px;
+}
 .sp-spacer {
   flex: 1;
   display: flex;
