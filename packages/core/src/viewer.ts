@@ -127,6 +127,8 @@ export class SanshoViewer {
     this.opts = opts;
     this.t = createTranslator(opts.locale);
     this.features = { ...defaultFeatures, ...opts.features };
+    // An edition that cannot save cannot overwrite either.
+    this.features.overwrite &&= this.features.save;
     this.previewMemory = opts.previewMemory ?? localPreviewMemory();
     this.files = opts.files ?? browserFiles;
 
