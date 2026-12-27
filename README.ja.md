@@ -32,8 +32,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/preview-dark.jpg">
-    <img src="docs/images/preview-light.jpg" width="860" alt="式への参照にマウスを乗せると、式と図が小窓に表示される">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/preview-dark.gif">
+    <img src="docs/images/preview-light.gif" width="860" alt="図や表への参照にマウスを乗せると、その図や表が小窓に表示される">
   </picture>
 </p>
 

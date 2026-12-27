@@ -32,8 +32,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/preview-dark.jpg">
-    <img src="docs/images/preview-light.jpg" width="860" alt="Hovering over a reference to an equation shows the equation and a figure in a small window">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/preview-dark.gif">
+    <img src="docs/images/preview-light.gif" width="860" alt="Hovering over references to a figure and a table shows each of them in a small window">
   </picture>
 </p>
 
