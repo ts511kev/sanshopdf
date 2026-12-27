@@ -45,7 +45,7 @@
 | 形 | 使い方 |
 | --- | --- |
 | 単一HTML | ファイル1つをブラウザで開くだけ。インストール不要・オフライン動作 |
-| Windows版アプリ | PDFを開くアプリに指定できる、ファイル1つのプログラム（exe）。元のファイルに上書き保存できる。オフライン動作 |
+| Windows版アプリ | PDFファイルをSanshoPDFに関連付けて、ダブルクリックで開きたい人向け。プログラム（exe）1つだけで、インストール不要・オフライン動作 |
 | Chromium版ブラウザ拡張（Chrome / Edge） | ブラウザで開いたPDFをSanshoPDFで表示。[Chrome ウェブストア](https://chromewebstore.google.com/detail/sanshopdf/ciladjcfhnkocgkcnigdeopokljcipbb) で公開中 |
 | Firefox版ブラウザ拡張 | ブラウザで開いたPDFをSanshoPDFで表示。[Firefox Add-ons](https://addons.mozilla.org/firefox/addon/sanshopdf/) で公開中 |
 | VSCode拡張 | VSCodeでのPDF表示に対応。LaTeXのSyncTeXに対応。[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode) で公開中 |
@@ -91,8 +91,10 @@ Releases の `SanshoPDF-<版>.html` をブラウザで開くだけ。
 
 ### Windows版アプリ
 
+PDFファイルをSanshoPDFに関連付けて、エクスプローラーからダブルクリックで開きたい人向け。Web上のPDFを読むなら、ブラウザ拡張を使う。
+
 1. Releases の `SanshoPDF-windows-<版>.zip` を展開し、`SanshoPDF.exe` を消さない場所に置く。インストールは不要。
-2. PDFを右クリックし、「プログラムから開く」→「別のプログラムを選択」で、PC内の `SanshoPDF.exe` を選ぶ。「常に使う」を選ぶと、PDFを開くアプリになる。
+2. PDFファイルを関連付ける。PDFを右クリックし、「プログラムから開く」→「別のプログラムを選択」で、PC内の `SanshoPDF.exe` を選び、「常に使う」を押す。以後、PDFをダブルクリックするとSanshoPDFで開く。まず試すだけなら「一度だけ」を押す。
 
 デジタル署名を付けていないため、初めて起動するときに「Windows によって PC が保護されました」と表示されることがある。このリポジトリの Releases からダウンロードしたものであれば、「詳細情報」→「実行」で起動できる。
 

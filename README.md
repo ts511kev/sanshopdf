@@ -45,7 +45,7 @@ It is currently available in five editions.
 | Edition | How it works |
 | --- | --- |
 | Single HTML file | Just open one file in a browser. Nothing to install, works offline |
-| Windows program | One program file (exe) that can be set as the app that opens PDFs. Overwrites files directly, works offline |
+| Windows program | For those who want PDF files associated with SanshoPDF: double-click a PDF and it opens in SanshoPDF. One program file (exe), nothing to install, works offline |
 | Chromium extension (Chrome / Edge) | Shows PDFs opened in the browser in SanshoPDF. Available from the [Chrome Web Store](https://chromewebstore.google.com/detail/sanshopdf/ciladjcfhnkocgkcnigdeopokljcipbb) |
 | Firefox extension | Shows PDFs opened in the browser in SanshoPDF. Available from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/sanshopdf/) |
 | VS Code extension | Shows PDFs in VS Code, with SyncTeX support for LaTeX. Available from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode) |
@@ -92,8 +92,10 @@ Open `SanshoPDF-<version>.html` from Releases in a browser. That is all.
 
 ### Windows program
 
+This edition is for those who want to associate PDF files with SanshoPDF, so that double-clicking a PDF in Explorer opens it there. To read PDFs on the web, use a browser extension.
+
 1. Extract `SanshoPDF-windows-<version>.zip` from Releases and put `SanshoPDF.exe` in a folder that you will keep. There is nothing to install.
-2. To open PDFs with it, right-click a PDF, choose "Open with" and "Choose another app", and select `SanshoPDF.exe` from your PC. "Always" makes it the app that opens PDFs.
+2. Associate PDF files with it: right-click a PDF, choose "Open with" and "Choose another app", select `SanshoPDF.exe` from your PC, and press "Always". From then on, double-clicking a PDF opens it in SanshoPDF. To try it first, press "Just once".
 
 The program is not digitally signed, so Windows may show "Windows protected your PC" when you first start it. If you downloaded it from the Releases of this repository, "More info" and "Run anyway" start it.
 
