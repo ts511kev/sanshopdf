@@ -40,11 +40,12 @@
 参照リンクをプレビューしながら読むためのPDFビューア。文書内のリンクにマウスオーバーすると、参照先（図・式・文献など）を小窓でプレビューする。
 本当に自分の都合に合わせたツールであり、生成AIを活用して作っている。
 
-現時点で、次の4つの方式で提供中。
+現時点で、次の5つの方式で提供中。
 
 | 形 | 使い方 |
 | --- | --- |
 | 単一HTML | ファイル1つをブラウザで開くだけ。インストール不要・オフライン動作 |
+| Windows版アプリ | PDFファイルをSanshoPDFに関連付けて、ダブルクリックで開きたい人向け。プログラム（exe）1つだけで、インストール不要・オフライン動作 |
 | Chromium版ブラウザ拡張（Chrome / Edge） | ブラウザで開いたPDFをSanshoPDFで表示。[Chrome ウェブストア](https://chromewebstore.google.com/detail/sanshopdf/ciladjcfhnkocgkcnigdeopokljcipbb) で公開中 |
 | Firefox版ブラウザ拡張 | ブラウザで開いたPDFをSanshoPDFで表示。[Firefox Add-ons](https://addons.mozilla.org/firefox/addon/sanshopdf/) で公開中 |
 | VSCode拡張 | VSCodeでのPDF表示に対応。LaTeXのSyncTeXに対応。[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode) で公開中 |
@@ -77,6 +78,7 @@ LaTeXのanimateパッケージで作成した動画を表示できる。本ツ�
 
 ## 必要なもの
 
+- Windows版アプリ: 64ビット版の Windows 11。Windows 10 でも [WebView2 ランタイム](https://developer.microsoft.com/microsoft-edge/webview2/) があれば動く見込みだが、未確認
 - Chromium版ブラウザ拡張: Chrome / Edge 128 以降
 - Firefox版ブラウザ拡張: Firefox 145 以降
 - VSCode拡張: VS Code 1.95 以降
@@ -86,6 +88,17 @@ LaTeXのanimateパッケージで作成した動画を表示できる。本ツ�
 ### 単一HTML
 
 Releases の `SanshoPDF-<版>.html` をブラウザで開くだけ。
+
+### Windows版アプリ
+
+PDFファイルをSanshoPDFに関連付けて、エクスプローラーからダブルクリックで開きたい人向け。Web上のPDFを読むなら、ブラウザ拡張を使う。
+
+1. Releases の `SanshoPDF-windows-<版>.zip` を展開し、`SanshoPDF.exe` を消さない場所に置く。インストールは不要。
+2. PDFファイルを関連付ける。PDFを右クリックし、「プログラムから開く」→「別のプログラムを選択」で、PC内の `SanshoPDF.exe` を選び、「常に使う」を押す。以後、PDFをダブルクリックするとSanshoPDFで開く。まず試すだけなら「一度だけ」を押す。
+
+デジタル署名を付けていないため、初めて起動するときに「Windows によって PC が保護されました」と表示されることがある。このリポジトリの Releases からダウンロードしたものであれば、「詳細情報」→「実行」で起動できる。
+
+更新するときは、SanshoPDF のウィンドウをすべて閉じ、同じ場所の `SanshoPDF.exe` を新しいものに置き換える。削除するときは、このファイルと、設定を保存しているフォルダ `%LOCALAPPDATA%\SanshoPDF` を消す。
 
 ### Chromium版ブラウザ拡張
 
@@ -136,6 +149,8 @@ npm install
 npm run build
 ```
 
+Windows版アプリは、64ビット版の Windows でだけビルドされる。このとき nuget.org から WebView2 SDK をダウンロードする。
+
 ## 使用している外部モジュール
 
 | モジュール | ライセンス |
@@ -147,6 +162,7 @@ npm run build
 | [PDFium の JBIG2 デコーダ](https://pdfium.googlesource.com/pdfium/)（PDF.js 同梱） | BSD-3-Clause, Apache-2.0 |
 | [qcms](https://github.com/FirefoxGraphics/qcms)（PDF.js 同梱） | MIT |
 | CGATS001Compat ICC プロファイル（PDF.js 同梱） | CC0-1.0 |
+| [WebView2 SDK](https://developer.microsoft.com/microsoft-edge/webview2/)（Windows版アプリ） | BSD-3-Clause |
 | [esbuild](https://esbuild.github.io/)（開発時のみ） | MIT |
 | [TypeScript](https://www.typescriptlang.org/)（開発時のみ） | Apache-2.0 |
 | [@vscode/vsce](https://github.com/microsoft/vscode-vsce)（開発時のみ） | MIT |

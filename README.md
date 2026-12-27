@@ -40,16 +40,17 @@
 SanshoPDF is a PDF viewer for reading with link previews. Hover over a link inside a document, and its target (a figure, an equation, a citation and so on) appears in a small window.
 It is very much a tool made to suit my own needs, and it is built with the help of generative AI.
 
-It is currently available in four editions.
+It is currently available in five editions.
 
 | Edition | How it works |
 | --- | --- |
 | Single HTML file | Just open one file in a browser. Nothing to install, works offline |
+| Windows program | For those who want PDF files associated with SanshoPDF: double-click a PDF and it opens in SanshoPDF. One program file (exe), nothing to install, works offline |
 | Chromium extension (Chrome / Edge) | Shows PDFs opened in the browser in SanshoPDF. Available from the [Chrome Web Store](https://chromewebstore.google.com/detail/sanshopdf/ciladjcfhnkocgkcnigdeopokljcipbb) |
 | Firefox extension | Shows PDFs opened in the browser in SanshoPDF. Available from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/sanshopdf/) |
 | VS Code extension | Shows PDFs in VS Code, with SyncTeX support for LaTeX. Available from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ts511kev.sanshopdf-vscode) |
 
-All files can be downloaded from [Releases](https://github.com/ts511kev/sanshopdf/releases). The interface is available in English and Japanese, and follows the language of your browser or VS Code.
+All files can be downloaded from [Releases](https://github.com/ts511kev/sanshopdf/releases). The interface is available in English and Japanese, and follows the language of your browser, VS Code or Windows.
 
 ## Features
 
@@ -78,6 +79,7 @@ The "?" button lists all controls and shortcuts.
 
 ## Requirements
 
+- Windows program: 64-bit Windows 11. Windows 10 should also work with the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), but has not been tested
 - Chromium extension: Chrome / Edge 128 or later
 - Firefox extension: Firefox 145 or later
 - VS Code extension: VS Code 1.95 or later
@@ -87,6 +89,17 @@ The "?" button lists all controls and shortcuts.
 ### Single HTML file
 
 Open `SanshoPDF-<version>.html` from Releases in a browser. That is all.
+
+### Windows program
+
+This edition is for those who want to associate PDF files with SanshoPDF, so that double-clicking a PDF in Explorer opens it there. To read PDFs on the web, use a browser extension.
+
+1. Extract `SanshoPDF-windows-<version>.zip` from Releases and put `SanshoPDF.exe` in a folder that you will keep. There is nothing to install.
+2. Associate PDF files with it: right-click a PDF, choose "Open with" and "Choose another app", select `SanshoPDF.exe` from your PC, and press "Always". From then on, double-clicking a PDF opens it in SanshoPDF. To try it first, press "Just once".
+
+The program is not digitally signed, so Windows may show "Windows protected your PC" when you first start it. If you downloaded it from the Releases of this repository, "More info" and "Run anyway" start it.
+
+To update, close all SanshoPDF windows and replace `SanshoPDF.exe` with the new one in the same place. To remove it, delete the file and the folder `%LOCALAPPDATA%\SanshoPDF`, where its settings are kept.
 
 ### Chromium extension
 
@@ -139,6 +152,8 @@ Build all editions (the files are written to `release/<version>/`):
 npm run build
 ```
 
+The Windows program is built on 64-bit Windows only. The build downloads the WebView2 SDK from nuget.org.
+
 ## Third-party modules
 
 | Module | License |
@@ -150,6 +165,7 @@ npm run build
 | [PDFium JBIG2 decoder](https://pdfium.googlesource.com/pdfium/) (bundled with PDF.js) | BSD-3-Clause, Apache-2.0 |
 | [qcms](https://github.com/FirefoxGraphics/qcms) (bundled with PDF.js) | MIT |
 | CGATS001Compat ICC profile (bundled with PDF.js) | CC0-1.0 |
+| [WebView2 SDK](https://developer.microsoft.com/microsoft-edge/webview2/) (Windows program) | BSD-3-Clause |
 | [esbuild](https://esbuild.github.io/) (development only) | MIT |
 | [TypeScript](https://www.typescriptlang.org/) (development only) | Apache-2.0 |
 | [@vscode/vsce](https://github.com/microsoft/vscode-vsce) (development only) | MIT |
