@@ -1,2 +1,2 @@
 /** SanshoPDF version shown in the help window. Keep in step with package.json. */
-export const VERSION = "0.3.2";
+export const VERSION = "0.4.0";
