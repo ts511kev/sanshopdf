@@ -4,6 +4,8 @@
 
 A PDF viewer that previews references as you read. Open a PDF in VS Code and hover over a link inside the document to see its target (figure, equation, table, theorem, citation and so on) in a small window. It also supports LaTeX SyncTeX.
 
+![Hovering over references to a figure and a table shows each of them in a small window](https://raw.githubusercontent.com/ts511kev/sanshopdf/main/docs/images/vscode-link-preview.gif)
+
 ## Features
 
 - **Link previews**: shows the target of a link in a small window. You can move, resize, zoom and pin the window, jump to the target in the document, or open it in a new tab. Links inside the window open further previews. A toolbar button turns the previews off.
@@ -33,6 +35,8 @@ A `.synctex.gz` or `.synctex` file is needed next to the PDF. Compile your LaTeX
 | `.tex` → PDF | "SanshoPDF: Go to location in PDF" in the context menu, or `Ctrl+Alt+J` (`Cmd+Alt+J` on Mac) |
 | PDF → `.tex` | `Ctrl` + click on the PDF, or use the context menu |
 
+![Ctrl + click in the PDF goes to the line in the .tex file, and the context menu of the .tex file goes to the place in the PDF](https://raw.githubusercontent.com/ts511kev/sanshopdf/main/docs/images/vscode-synctex.gif)
+
 ## Requirements
 
 VS Code 1.95 or later
@@ -51,6 +55,8 @@ MIT License. Third-party modules and their licenses are listed in the help windo
 ## 日本語
 
 参照先をプレビューしながら読める PDF ビューア。VS Code の中で PDF を開き、文書内のリンクにマウスを乗せると、参照先（図・式・表・定理・文献など）を小窓で表示する。LaTeX の SyncTeX にも対応。
+
+![図や表への参照にマウスを乗せると、その図や表が小窓に表示される](https://raw.githubusercontent.com/ts511kev/sanshopdf/main/docs/images/vscode-link-preview.gif)
 
 ### 機能
 
@@ -78,6 +84,8 @@ PDF と同じ場所に `.synctex.gz` または `.synctex` が必要。LaTeX の�
 | --- | --- |
 | `.tex` → PDF | 右クリックメニューの「SanshoPDF: 該当箇所に移動」、または `Ctrl+Alt+J`（Mac は `Cmd+Alt+J`） |
 | PDF → `.tex` | PDF 上で `Ctrl` + クリック、または右クリックメニュー |
+
+![PDF を Ctrl + クリックすると .tex の行へ、.tex の右クリックメニューから PDF の該当箇所へ移動する](https://raw.githubusercontent.com/ts511kev/sanshopdf/main/docs/images/vscode-synctex.gif)
 
 ### 必要なもの
 
