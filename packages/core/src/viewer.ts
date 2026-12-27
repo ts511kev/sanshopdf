@@ -820,6 +820,11 @@ export class SanshoViewer {
     if (src) await this.open(src);
   }
 
+  /** Annotations were added or changed since the document was opened or saved. */
+  get hasUnsavedChanges() {
+    return this.dirty;
+  }
+
   setDirty(on: boolean) {
     this.dirty = on;
   }

@@ -7,7 +7,8 @@
     "packages/standalone",
     "packages/chromium-ext",
     "packages/firefox-ext",
-    "packages/vscode-ext"
+    "packages/vscode-ext",
+    "packages/windows"
   ],
   "scripts": {
     "icon": "node scripts/icon.mjs",
@@ -17,6 +18,7 @@
     "build:chromium": "node scripts/icon.mjs && npm run build -w @sanshopdf/chromium-ext",
     "build:vscode": "node scripts/icon.mjs && npm run build -w packages/vscode-ext",
     "build:firefox": "node scripts/icon.mjs && npm run build -w @sanshopdf/firefox-ext",
+    "build:windows": "node scripts/icon.mjs && npm run build -w @sanshopdf/windows",
     "build:demo": "npm run build -w @sanshopdf/standalone -- --demo",
     "source:firefox": "node scripts/firefox-source.mjs"
   },

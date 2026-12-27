@@ -1,0 +1,12 @@
+{
+  "name": "@sanshopdf/windows",
+  "private": true,
+  "version": "0.3.2",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@sanshopdf/core": "*"
+  }
+}

@@ -1,6 +1,7 @@
 // Tool icon. icon/icon.svg is the original; edit it with any text or vector editor.
 // icon/icon-small.svg is a simplified drawing used for the 16 px size, where fine detail blurs.
 //   node scripts/icon.mjs -> icon/build/icon-{16,32,48,128}.png and icon-{size}-gray.png
+//                        and icon.ico (the Windows program)
 // The gray set marks the extension as inactive (browser's own viewer selected).
 import { readFileSync, writeFileSync, mkdirSync, existsSync, mkdtempSync, rmSync, copyFileSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -253,6 +254,44 @@ function renderSvg(svgText) {
   }
 }
 
+/** A Windows icon file with one 32-bit bitmap per image. */
+function encodeIco(images) {
+  const head = Buffer.alloc(6 + 16 * images.length);
+  head.writeUInt16LE(1, 2);
+  head.writeUInt16LE(images.length, 4);
+  let offset = head.length;
+  const parts = images.map(({ size, rgba }, i) => {
+    const mask = Buffer.alloc((((size + 31) >> 5) << 2) * size); // unused: the pixels have alpha
+    const info = Buffer.alloc(40);
+    info.writeUInt32LE(40, 0);
+    info.writeInt32LE(size, 4);
+    info.writeInt32LE(size * 2, 8); // pixels and mask
+    info.writeUInt16LE(1, 12);
+    info.writeUInt16LE(32, 14);
+    const px = Buffer.alloc(size * size * 4); // BGRA, bottom row first
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const from = (y * size + x) * 4;
+        const to = ((size - 1 - y) * size + x) * 4;
+        px[to] = rgba[from + 2];
+        px[to + 1] = rgba[from + 1];
+        px[to + 2] = rgba[from];
+        px[to + 3] = rgba[from + 3];
+      }
+    }
+    const data = Buffer.concat([info, px, mask]);
+    const at = 6 + 16 * i;
+    head[at] = head[at + 1] = size; // 256 wraps to 0, as the format wants
+    head.writeUInt16LE(1, at + 4);
+    head.writeUInt16LE(32, at + 6);
+    head.writeUInt32LE(data.length, at + 8);
+    head.writeUInt32LE(offset, at + 12);
+    offset += data.length;
+    return data;
+  });
+  return Buffer.concat([head, ...parts]);
+}
+
 // ---------------------------------------------------------------- main
 
 const full = renderSvg(readFileSync(SRC, "utf8"));
@@ -263,5 +302,7 @@ for (const s of SIZES) {
   writeFileSync(join(OUT, `icon-${s}.png`), encodePng(s, s, resize(color, s)));
   writeFileSync(join(OUT, `icon-${s}-gray.png`), encodePng(s, s, resize(gray, s)));
 }
+const icoImage = (size) => ({ size, rgba: resize((size <= SMALL_MAX ? small : full).color, size) });
+writeFileSync(join(OUT, "icon.ico"), encodeIco([16, 24, 32, 48, 64, 128, 256].map(icoImage)));
 copyFileSync(SRC, join(OUT, "icon.svg"));
 console.log(`icons: ${SIZES.join(", ")} px (color and gray) -> ${OUT}`);
