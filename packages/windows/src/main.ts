@@ -28,7 +28,7 @@ const viewer = new SanshoViewer({
 });
 
 /** Asked by the program before it closes the window. */
-(globalThis as any).__spUnsaved = () => viewer.hasUnsavedChanges;
+(globalThis as any).__spUnsaved = () => viewer.hasUnsavedChanges();
 
 host.addEventListener("message", async (e: any) => {
   if (e.data?.type !== "open") return;

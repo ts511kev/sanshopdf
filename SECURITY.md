@@ -12,7 +12,7 @@ Please do not report security problems in public Issues. Use GitHub's private fo
 
 If you can, please include:
 
-- the edition (Chrome / Edge, Firefox, VS Code or single HTML file) and the version of SanshoPDF
+- the edition (Chrome / Edge, Firefox, VS Code, Windows program or single HTML file) and the version of SanshoPDF
 - the browser or VS Code version, and the operating system
 - the steps to reproduce the problem, and what an attacker could do with it
 - a small PDF that shows the problem, if one is needed. Please do not send PDFs with private content
@@ -39,7 +39,7 @@ For bugs that are not security problems, please use [Issues](https://github.com/
 
 できれば、次のことを書いてください。
 
-- SanshoPDF の種類（Chrome / Edge、Firefox、VS Code、単一 HTML 版）とバージョン
+- SanshoPDF の種類（Chrome / Edge、Firefox、VS Code、Windows 版アプリ、単一 HTML 版）とバージョン
 - ブラウザまたは VS Code のバージョンと、OS
 - 問題を再現する手順と、悪用されると何が起きるか
 - 必要な場合は、問題を再現できる小さな PDF（個人的な内容を含む PDF は送らないでください）

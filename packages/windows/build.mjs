@@ -1,4 +1,5 @@
-// Builds build/SanshoPDF.exe on Windows: src/Program.cs with the viewer page (made as for the
+// Builds build/dist/SanshoPDF.exe on Windows and packs it as
+// release/<version>/SanshoPDF-windows-<version>.zip: src/Program.cs with the viewer page (made as for the
 // single HTML file) and the WebView2 SDK's DLLs embedded, so that it is one file.
 // Uses the C# compiler that is part of Windows; the SDK is downloaded once from nuget.org
 // and checked against the hash below.
@@ -9,7 +10,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
 import { licenses, ROOT } from "@sanshopdf/core/assets";
-import { VERSION } from "@sanshopdf/core/release";
+import { releasePath, VERSION, zipDir } from "@sanshopdf/core/release";
 import { buildPage } from "../standalone/page.mjs";
 
 const SDK = {
@@ -30,7 +31,8 @@ if (process.platform !== "win32" || !existsSync(csc)) {
   console.log("SanshoPDF.exe: skipped (it is built on 64-bit Windows only)");
   process.exit(0);
 }
-mkdirSync(build, { recursive: true });
+const dist = join(build, "dist");
+mkdirSync(dist, { recursive: true });
 
 async function sdk() {
   const file = join(build, `webview2-${SDK.version}.nupkg`);
@@ -94,7 +96,7 @@ writeFileSync(
 `,
 );
 
-const exe = join(build, "SanshoPDF.exe");
+const exe = join(dist, "SanshoPDF.exe");
 const icon = join(ROOT, "icon", "build", "icon.ico");
 const embed = [[join(build, "page.html"), "page.html"], [icon, "icon.ico"], ...Object.keys(DLLS).map((n) => [join(build, n), n])];
 const r = spawnSync(
@@ -119,4 +121,7 @@ const r = spawnSync(
   { stdio: "inherit" },
 );
 if (r.status !== 0) throw new Error(`csc failed (${r.error?.message ?? `exit code ${r.status}`})`);
-console.log(`${exe} (${(statSync(exe).size / 1024 / 1024).toFixed(2)} MB)`);
+// A zip, so that the program always has the same name: "Open with" settings go by it.
+const zip = releasePath("SanshoPDF-windows", "zip");
+zipDir(dist, zip);
+console.log(`${zip} (${(statSync(zip).size / 1024 / 1024).toFixed(2)} MB)`);

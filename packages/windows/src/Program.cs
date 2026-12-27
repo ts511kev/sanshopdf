@@ -126,7 +126,9 @@ class ViewerWindow : Form
             File.WriteAllBytes(file, dll);
         }
         CoreWebView2Environment.SetLoaderDllFolderPath(dir);
-        return await CoreWebView2Environment.CreateAsync(null, Path.Combine(Program.DataDir, "WebView2"));
+        // Crash reports stay on this computer instead of going to Microsoft.
+        var options = new CoreWebView2EnvironmentOptions { IsCustomCrashReportingEnabled = true };
+        return await CoreWebView2Environment.CreateAsync(null, Path.Combine(Program.DataDir, "WebView2"), options);
     }
 
     /** Makes the window ready. False if it had to be closed. */
@@ -173,6 +175,8 @@ class ViewerWindow : Form
         core.Settings.IsStatusBarEnabled = false;
         core.Settings.IsGeneralAutofillEnabled = false;
         core.Settings.IsPasswordAutosaveEnabled = false;
+        // SmartScreen would send addresses to Microsoft; only the page in this program is ever shown.
+        core.Settings.IsReputationCheckingRequired = false;
 
         core.AddWebResourceRequestedFilter(Origin + "*", CoreWebView2WebResourceContext.All);
         core.WebResourceRequested += Serve;
