@@ -856,9 +856,13 @@ export class SanshoViewer {
 
   async print() {
     if (!this.pdfDocument || !this.features.print) return;
-    this.toast(this.t("printPreparing"), 60_000);
+    const doc = this.pdfDocument;
+    const text = this.t("printPreparing").replace("{pages}", String(doc.numPages));
     try {
-      await printDocument(this.pdfDocument, () => this.hideToast());
+      await printDocument(doc, {
+        onPage: (page) => this.toast(text.replace("{page}", String(page)), 60_000),
+        onReady: () => this.hideToast(),
+      });
     } finally {
       this.hideToast();
     }
