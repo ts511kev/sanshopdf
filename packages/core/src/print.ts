@@ -5,7 +5,14 @@ import { pdfjsLib } from "./pdfjs";
 
 const PRINT_DPI = 150;
 
-export async function printDocument(doc: PDFDocumentProxy, onReady?: () => void) {
+interface PrintProgress {
+  /** Page `page` (from 1) is being prepared. */
+  onPage?: (page: number) => void;
+  /** All pages are prepared; the print dialog opens next. */
+  onReady?: () => void;
+}
+
+export async function printDocument(doc: PDFDocumentProxy, { onPage, onReady }: PrintProgress = {}) {
   const holder = document.createElement("div");
   holder.className = "sp-print";
   const urls: string[] = [];
@@ -13,6 +20,7 @@ export async function printDocument(doc: PDFDocumentProxy, onReady?: () => void)
 
   let size = "";
   for (let i = 1; i <= doc.numPages; i++) {
+    onPage?.(i);
     const page = await doc.getPage(i);
     const vp = page.getViewport({ scale: PRINT_DPI / 72 });
     if (i === 1) {
