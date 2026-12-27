@@ -118,6 +118,8 @@ export class SanshoViewer {
   private tool: Tool = "select";
   private colors: Record<Tool, string> = { ...DEFAULT_COLORS };
   private dirty = false;
+  /** PDF.js's AnnotationEditorUIManager of the open document. */
+  private editorManager: any = null;
   private toastTimer = 0;
   private findBar: HTMLDivElement;
   private findInput: HTMLInputElement;
@@ -820,6 +822,24 @@ export class SanshoViewer {
     if (src) await this.open(src);
   }
 
+  /** Annotations were added or changed since the document was opened or saved. */
+  hasUnsavedChanges(): boolean {
+    if (!this.pdfDocument) return false;
+    // Text being typed and lines being drawn count only once they are finished: finish them.
+    this.editorManager?.commitOrRemove();
+    for (let i = 0; i < this.pdfViewer.pagesCount; i++) {
+      this.pdfViewer.getPageView(i)?.annotationEditorLayer?.annotationEditorLayer?.endDrawingSession(false);
+    }
+    if (!this.dirty) return false;
+    // PDF.js also reports a change when an annotation tool merely takes over the annotations
+    // the PDF already has. Those have nothing to save unless they were changed or deleted.
+    for (const [, item] of this.pdfDocument.annotationStorage as any as Iterable<[string, any]>) {
+      const untouched = item.annotationElementId && !item.deleted && item.serialize() === null;
+      if (!untouched) return true;
+    }
+    return false;
+  }
+
   setDirty(on: boolean) {
     this.dirty = on;
   }
@@ -978,6 +998,7 @@ export class SanshoViewer {
     window.addEventListener("pagehide", () => this.savePosition());
 
     // pdf.js asks to edit an annotation (double-click on one, or its own toolbar).
+    bus.on("annotationeditoruimanager", (e: any) => (this.editorManager = e.uiManager));
     bus.on("switchannotationeditormode", (e: any) => {
       const tool = (Object.keys(TOOL_MODE) as Tool[]).find((k) => TOOL_MODE[k] === e.mode);
       if (tool) this.setTool(tool, { editId: e.editId, mustEnterInEditMode: e.mustEnterInEditMode, editComment: e.editComment });
@@ -1082,7 +1103,7 @@ export class SanshoViewer {
 
     window.addEventListener("keydown", (e) => this.onKey(e));
     window.addEventListener("beforeunload", (e) => {
-      if (this.dirty && this.features.save) {
+      if (this.features.save && this.hasUnsavedChanges()) {
         e.preventDefault();
         e.returnValue = "";
       }
